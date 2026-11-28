@@ -1,0 +1,56 @@
+# Corrections to tools/widescreen_work.py's own sorting, made by looking at the pictures (2026-11-21).
+# draw     <owner>__<graphic>   a painted picture: goes to 1_worth_drawing
+# stretch  <owner>__<graphic>   not worth drawing: the game stretches it (or leaves it, when it reaches one side only)
+# scenery  <owner>__<graphic>   a stage's own backdrop that the rip took for a screen picture: the game
+#                               draws it on past the screen edges by itself, nothing to do
+draw     Galford__005_fills_screen_add
+draw     Genjuro__001_fills_screen_add
+draw     Genjuro__002_fills_screen_add
+draw     Genjuro__003_fills_screen_add_shura
+draw     Hanma__001_fills_screen_add
+draw     Hanzo__001_fills_screen_add_shura
+draw     Hanzo__002_fills_screen_add
+draw     Hanzo__003_fills_screen
+draw     Hanzo__004_fills_screen_add
+draw     Hanzo__006_fills_screen_add_shura
+draw     Hanzo__007_fills_screen_add_shura
+draw     Hanzo__008_fills_screen_add_rasetsu
+draw     Hanzo__009_fills_screen_add
+draw     Haohmaru__002_fills_screen_add
+draw     Haohmaru__003_fills_screen
+draw     Haohmaru__006_fills_screen_add_shura
+draw     Haohmaru__012_fills_screen_add_shura
+draw     Haohmaru__013_fills_screen_add_shura
+draw     Kazuki__001_fills_screen_add
+draw     Kazuki__002_fills_screen
+scenery  Nakoruru__003_fills_screen_behind
+scenery  Nakoruru__004_fills_screen_behind
+scenery  Nakoruru__005_fills_screen_behind
+scenery  Nakoruru__006_fills_screen_behind
+draw     Rimururu__001_fills_screen_add
+draw     Rimururu__002_fills_screen
+draw     Rimururu__004_fills_screen_add_shura
+draw     Shiki__002_fills_screen_add
+scenery  Ukyo__002_fills_screen_rasetsu
+draw     Ukyo__005_fills_screen_add
+draw     Yuga__002_fills_screen_add
+draw     common__009_fills_screen_add
+draw     unsure_whose__006_fills_screen_Genjuro_or_Ukyo
+draw     unsure_whose__007_fills_screen_add_Genjuro_or_Kazuki
+draw     unsure_whose__014_fills_screen_add_Ukyo_or_Hanzo
+draw     unsure_whose__016_fills_screen_add_Kazuki_or_Sogetsu
+draw     unsure_whose__023_fills_screen_add_Haohmaru_or_Rimururu
+draw     unsure_whose__024_fills_screen_add_Genjuro_or_boss_14
+draw     unsure_whose__026_fills_screen_add_Genjuro_or_boss_14
+draw     unsure_whose__034_fills_screen_add_Haohmaru_or_Ukyo
+scenery  unsure_whose__039_fills_screen_behind_Ukyo_or_Galford
+draw     unsure_whose__040_fills_screen_add_Ukyo_or_Galford
+draw     unsure_whose__041_fills_screen_add_Hanzo_or_Shiki
+stretch  Galford__009_centre_shura
+stretch  Hanma__004_centre
+stretch  common__019_fills_screen_add
+stretch  common__037_centre_add
+stretch  unsure_whose__013_fills_screen_Hanzo_or_Shiki
+stretch  unsure_whose__027_fills_screen_Hanzo_or_Deku
+stretch  unsure_whose__046_centre_Haohmaru_or_Hanzo
+stretch  unsure_whose__105_centre_Sogetsu_or_Hanma

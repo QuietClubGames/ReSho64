@@ -1,0 +1,15 @@
+# Function entry points the automatic discovery misses. One hex address per line.
+# 80001000: the loader's entry point (cart header +0x5C); the BIOS jumps here.
+80001000
+# 800CEF50: main, called by the loader.
+800CEF50
+# 80000A98: saves the float registers; reached only from the crash path, after a jump.
+80000A98
+# A line starting with '-' removes a wrong entry: the code there belongs to the function before it.
+# 80142014: the delay slot of a branch in func_80141F8C (N64Recomp: "branching outside of the function").
+-80142014
+# 800C0000: an empty routine (just a return) at the very start of the game's code; the default
+#           handler in the interrupt tables, reached only through pointers.
+800C0000
+# 800C8010: found by tools/find_pointer_targets.py (pointed at from tables at 0x802C6078 on).
+800C8010

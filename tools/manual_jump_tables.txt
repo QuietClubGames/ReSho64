@@ -1,0 +1,9 @@
+# Jump tables N64Recomp doesn't recognise, so it treats the "jr" as a call through a pointer
+# (its log says "Indirect tail call in func_..."), which then fails at run time with
+# "indirect call to ..., which isn't a known function start".
+# One per line:  <address of the jr>  <every address the table can jump to>
+# tools/fix_generated.py turns the jr into a switch over those addresses.
+#
+# func_801129F4: a switch inside a loop; the compiler walks the table (0x802A43F0, 13 entries)
+# with a pointer in s3 instead of indexing it, which is the shape N64Recomp doesn't know.
+80112A78  80112AA0 80112A80 80112AAC

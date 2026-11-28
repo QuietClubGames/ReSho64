@@ -1,0 +1,132 @@
+# When each worklist picture shows up in a fight, judged from the picture of the moment
+# (extracted_art/<owner>/<graphic>/where_it_appears.png, made by tools/art_context.py). 2026-11-21, by eye.
+# <graphic>	<when>
+Galford__001_fills_screen_add	Round won: the winner's portrait comes up while the loser lies on the floor
+Galford__003_fills_screen_add_shura	Round won: the winner's portrait comes up while the loser lies on the floor
+Genjuro__001_fills_screen_add	Round won: the winner's portrait comes up while the loser lies on the floor
+Genjuro__003_fills_screen_add_shura	Round won: the winner's portrait comes up while the loser lies on the floor
+Hanma__001_fills_screen_add	Round won: the winner's portrait comes up while the loser lies on the floor
+Hanzo__002_fills_screen_add	Round won: the winner's portrait comes up while the loser lies on the floor
+Haohmaru__002_fills_screen_add	Round won: the winner's portrait comes up while the loser lies on the floor
+Haohmaru__006_fills_screen_add_shura	Round won: the winner's portrait comes up while the loser lies on the floor
+Kazuki__001_fills_screen_add	Round won: the winner's portrait comes up while the loser lies on the floor
+Rimururu__001_fills_screen_add	Round won: the winner's portrait comes up while the loser lies on the floor
+Rimururu__004_fills_screen_add_shura	Round won: the winner's portrait comes up while the loser lies on the floor
+Sogetsu__001_fills_screen_add	Round won: the winner's portrait comes up while the loser lies on the floor
+Ukyo__004_fills_screen_add	Round won: the winner's portrait comes up while the loser lies on the floor
+unsure_whose__007_fills_screen_add_Genjuro_or_Kazuki	Round won: the winner's portrait comes up while the loser lies on the floor
+unsure_whose__044_fills_screen_add_Ukyo_or_Rimururu	Round won: the winner's portrait comes up while the loser lies on the floor
+Galford__002_fills_screen_add	Sword clash: both fighters' faces, one at each side
+Hanzo__008_fills_screen_add_rasetsu	Sword clash: both fighters' faces, one at each side
+Hanzo__009_fills_screen_add	Sword clash: both fighters' faces, one at each side
+Haohmaru__007_fills_screen_add_shura	Sword clash: both fighters' faces, one at each side
+Shiki__004_fills_screen_add_rasetsu	Sword clash: both fighters' faces, one at each side
+Shiki__005_fills_screen_add	Sword clash: both fighters' faces, one at each side
+common__015_fills_screen_behind	Sword clash: both fighters' faces, one at each side
+unsure_whose__003_fills_screen_add_Haohmaru_or_Nakoruru	Sword clash: both fighters' faces, one at each side
+unsure_whose__005_fills_screen_add_Nakoruru_or_Galford	Sword clash: both fighters' faces, one at each side
+unsure_whose__012_fills_screen_add_Galford_or_Shiki	Sword clash: both fighters' faces, one at each side
+unsure_whose__014_fills_screen_add_Ukyo_or_Hanzo	Sword clash: both fighters' faces, one at each side
+unsure_whose__022_fills_screen_add_Haohmaru_or_Rimururu	Sword clash: both fighters' faces, one at each side
+unsure_whose__024_fills_screen_add_Genjuro_or_boss_14	Sword clash: both fighters' faces, one at each side
+unsure_whose__034_fills_screen_add_Haohmaru_or_Ukyo	Sword clash: both fighters' faces, one at each side
+unsure_whose__038_fills_screen_add_Nakoruru_or_Genjuro	Sword clash: both fighters' faces, one at each side
+unsure_whose__041_fills_screen_add_Hanzo_or_Shiki	Sword clash: both fighters' faces, one at each side
+Galford__005_fills_screen_add	Super move: an ink drawing of the fighter, then a bright flash
+Genjuro__002_fills_screen_add	Super move: an ink drawing of the fighter, then a bright flash
+Hanma__002_fills_screen_add_rasetsu	Super move: an ink drawing of the fighter, then a bright flash
+Hanzo__001_fills_screen_add_shura	Super move: an ink drawing of the fighter, then a bright flash
+Hanzo__006_fills_screen_add_shura	Super move: an ink drawing of the fighter, then a bright flash
+Haohmaru__012_fills_screen_add_shura	Super move: an ink drawing of the fighter, then a bright flash
+Haohmaru__013_fills_screen_add_shura	Super move: an ink drawing of the fighter, then a bright flash
+Shiki__002_fills_screen_add	Super move: an ink drawing of the fighter, then a bright flash
+Ukyo__005_fills_screen_add	Super move: an ink drawing of the fighter, then a bright flash
+Yuga__002_fills_screen_add	Super move: an ink drawing of the fighter, then a bright flash
+common__005_fills_screen	Super move: an ink drawing of the fighter, then a bright flash
+common__009_fills_screen_add	Super move: an ink drawing of the fighter, then a bright flash
+unsure_whose__016_fills_screen_add_Kazuki_or_Sogetsu	Super move: an ink drawing of the fighter, then a bright flash
+unsure_whose__023_fills_screen_add_Haohmaru_or_Rimururu	Super move: an ink drawing of the fighter, then a bright flash
+unsure_whose__026_fills_screen_add_Genjuro_or_boss_14	Super move: an ink drawing of the fighter, then a bright flash
+Hanzo__003_fills_screen	End of the match: a black-and-white close-up of the winner, health bars gone
+Haohmaru__003_fills_screen	End of the match: a black-and-white close-up of the winner, health bars gone
+Kazuki__002_fills_screen	End of the match: a black-and-white close-up of the winner, health bars gone
+Rimururu__002_fills_screen	End of the match: a black-and-white close-up of the winner, health bars gone
+common__002_fills_screen	End of the match: a black-and-white close-up of the winner, health bars gone
+unsure_whose__006_fills_screen_Genjuro_or_Ukyo	End of the match: a black-and-white close-up of the winner, health bars gone
+Galford__010_centre_add_shura	Special move: a picture of the fighter (or their animal or attack) across the screen
+Galford__020_centre_add_shura	Special move: a picture of the fighter (or their animal or attack) across the screen
+Hanzo__004_fills_screen_add	Special move: a picture of the fighter (or their animal or attack) across the screen
+Hanzo__007_fills_screen_add_shura	Special move: a picture of the fighter (or their animal or attack) across the screen
+Haohmaru__008_fills_screen_add_shura	Special move: a picture of the fighter (or their animal or attack) across the screen
+Haohmaru__009_fills_screen_add_shura	Special move: a picture of the fighter (or their animal or attack) across the screen
+Rimururu__003_fills_screen_add_rasetsu	Special move: a picture of the fighter (or their animal or attack) across the screen
+Rimururu__005_centre_add_shura	Special move: a picture of the fighter (or their animal or attack) across the screen
+Rimururu__008_centre_add_shura	Special move: a picture of the fighter (or their animal or attack) across the screen
+Shiki__009_centre_add_shura	Special move: a picture of the fighter (or their animal or attack) across the screen
+Shiki__011_centre_add_rasetsu	Special move: a picture of the fighter (or their animal or attack) across the screen
+Sogetsu__003_centre_add	Special move: a picture of the fighter (or their animal or attack) across the screen
+Sogetsu__004_centre_add	Special move: a picture of the fighter (or their animal or attack) across the screen
+Sogetsu__006_centre_add_shura	Special move: a picture of the fighter (or their animal or attack) across the screen
+Ukyo__017_centre_add	Special move: a picture of the fighter (or their animal or attack) across the screen
+common__007_fills_screen_add	Special move: a picture of the fighter (or their animal or attack) across the screen
+unsure_whose__013_fills_screen_Hanzo_or_Shiki	Special move: a picture of the fighter (or their animal or attack) across the screen
+unsure_whose__027_fills_screen_Hanzo_or_Deku	Special move: a picture of the fighter (or their animal or attack) across the screen
+unsure_whose__031_fills_screen_add_Hanma_or_boss_14	Special move: a picture of the fighter (or their animal or attack) across the screen
+unsure_whose__042_fills_screen_add_Hanma_or_Rimururu	Special move: a picture of the fighter (or their animal or attack) across the screen
+unsure_whose__057_centre_add_Ukyo_or_Hanzo	Special move: a picture of the fighter (or their animal or attack) across the screen
+unsure_whose__077_centre_add_Kazuki_or_Hanma	Special move: a picture of the fighter (or their animal or attack) across the screen
+unsure_whose__078_centre_add_Ukyo_or_Shiki	Special move: a picture of the fighter (or their animal or attack) across the screen
+unsure_whose__090_centre_add_Galford_or_boss_14	Special move: a picture of the fighter (or their animal or attack) across the screen
+Genjuro__004_fills_screen_behind	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+Kazuki__003_fills_screen_behind_rasetsu	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+Ukyo__001_fills_screen_behind_rasetsu	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+common__043_centre_add	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+common__045_plain_colour_add	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+unsure_whose__001_fills_screen_add_Haohmaru_or_Hanzo	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+unsure_whose__009_fills_screen_add_Haohmaru_or_Ukyo	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+unsure_whose__035_fills_screen_add_Nakoruru_or_Genjuro	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+unsure_whose__040_fills_screen_add_Ukyo_or_Galford	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+unsure_whose__043_fills_screen_add_Genjuro_or_Shiki	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+unsure_whose__045_centre_add_Haohmaru_or_Hanzo	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+unsure_whose__047_centre_Haohmaru_or_Hanzo	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+unsure_whose__048_centre_add_Haohmaru_or_Hanzo	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+unsure_whose__055_centre_Haohmaru_or_Ukyo	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+unsure_whose__056_centre_add_Haohmaru_or_Ukyo	Match decided ("shobu ari"): the red screen with black figures, the call, and what follows
+Yuga__001_fills_screen_add	Start of a round: the ink-splash wipe and the round call
+common__001_fills_screen_add	Start of a round: the ink-splash wipe and the round call
+common__012_fills_screen_add	Start of a round: the ink-splash wipe and the round call
+common__016_fills_screen_add	Start of a round: the ink-splash wipe and the round call
+common__017_fills_screen_add	Start of a round: the ink-splash wipe and the round call
+unsure_whose__002_fills_screen_add_Haohmaru_or_Galford	Start of a round: the ink-splash wipe and the round call
+Galford__026_plain_colour	A flash of one colour, during a special move (the screen goes grey first)
+Hanzo__010_plain_colour_shura	A flash of one colour, during a special move (the screen goes grey first)
+Haohmaru__016_plain_colour_shura	A flash of one colour, during a special move (the screen goes grey first)
+Yuga__008_plain_colour	A flash of one colour, during a special move (the screen goes grey first)
+unsure_whose__106_plain_colour_Kazuki_or_Sogetsu	A flash of one colour, during a special move (the screen goes grey first)
+unsure_whose__107_plain_colour_Haohmaru_or_Hanma	A flash of one colour, during a special move (the screen goes grey first)
+unsure_whose__108_plain_colour_Genjuro_or_boss_14	A flash of one colour, during a special move (the screen goes grey first)
+unsure_whose__109_plain_colour_Galford_or_boss_14	A flash of one colour, during a special move (the screen goes grey first)
+unsure_whose__110_plain_colour_Shiki_or_Rimururu	A flash of one colour, during a special move (the screen goes grey first)
+Shiki__001_fills_screen_add	Special-move glow or flash over the whole screen
+Shiki__003_fills_screen_add_rasetsu	Special-move glow or flash over the whole screen
+common__003_fills_screen_add	Special-move glow or flash over the whole screen
+common__008_fills_screen_behind	Special-move glow or flash over the whole screen
+common__014_fills_screen_add	Special-move glow or flash over the whole screen
+common__018_fills_screen	Special-move glow or flash over the whole screen
+common__019_fills_screen_add	Special-move glow or flash over the whole screen
+unsure_whose__017_fills_screen_add_Galford_or_Sogetsu	Special-move glow or flash over the whole screen
+unsure_whose__018_fills_screen_add_Ukyo_or_Shiki	Special-move glow or flash over the whole screen
+unsure_whose__020_fills_screen_Hanzo_or_Shiki	Special-move glow or flash over the whole screen
+unsure_whose__028_fills_screen_add_Hanzo_or_Yuga	Special-move glow or flash over the whole screen
+unsure_whose__029_fills_screen_add_Hanzo_or_Yuga	Special-move glow or flash over the whole screen
+unsure_whose__030_fills_screen_add_Hanzo_or_Yuga	Special-move glow or flash over the whole screen
+Galford__007_fills_screen_behind	The background changes colour or pattern during a special move
+Galford__022_centre_add_rasetsu	The background changes colour or pattern during a special move
+Yuga__004_fills_screen_shura	The background changes colour or pattern during a special move
+Yuga__006_fills_screen_behind	The background changes colour or pattern during a special move
+common__006_fills_screen_behind	The background changes colour or pattern during a special move
+common__011_fills_screen_add	The background changes colour or pattern during a special move
+common__013_fills_screen_behind	The background changes colour or pattern during a special move
+common__020_fills_screen_behind	The background changes colour or pattern during a special move
+unsure_whose__008_fills_screen_add_Haohmaru_or_Genjuro	The background changes colour or pattern during a special move
+Yuga__003_fills_screen_add	Boss fight with Yuga

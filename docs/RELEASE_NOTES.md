@@ -1,0 +1,51 @@
+# ReSho 64 release notes
+
+## 0.1.0 (first test release)
+
+<p align="center"><img src="https://raw.githubusercontent.com/QuietClubGames/ReSho64/main/docs/images/fight_snow.png" alt="Haohmaru against Nakoruru in the snow, widescreen" width="720"></p>
+
+ReSho 64 is an unofficial PC version of **Samurai Shodown 64** (SNK, 1997, Hyper Neo Geo 64). It does not
+include the game: you need your own legally obtained copies of the MAME sets `sams64.zip` and `hng64.zip`.
+Setup turns them into a native Windows program on your PC.
+
+**Download:** `ReSho64-Setup.zip` below. Unzip it, run `Setup.exe` and choose your two ROM sets. Setup isn't
+code-signed, so Windows may say "Windows protected your PC": choose **More info**, then **Run anyway**.
+
+> [!WARNING]
+> **Experimental:** online play has only been tested on one PC through simulated internet connections, never
+> between two real PCs. Please report how it works for you.
+
+### What's in it
+
+- **The whole game, running natively:** every playable fighter and stage, the attract demo, the arcade's operator
+  menu and its saved settings and records.
+- **Widescreen fights:** the 3D arena fills a 16:9 screen. The full-screen artwork (sword clashes, super moves,
+  win portraits, flashes) is placed for widescreen too, "as drawn" by default, and the menu's Widescreen page
+  shows a preview picture of each choice. Health bars at the arcade's place or the screen edges.
+- **Enhanced graphics:** the 3D redrawn at your screen's resolution. F9 switches back to the arcade's picture.
+- **Screen filters:** sharp, smooth, scanlines, or the look of an arcade monitor (CRT, flat or curved).
+- **A pause menu** (Tab / Esc, or Back + Start): display, widescreen, audio, controls, game, rules, online and
+  system pages, over the fighters' illustrations.
+- **The arcade's settings:** free play, difficulty, rounds to win, continue, violence level, demo sound, credit
+  counter, one coin for versus; and the region (Japan, USA, World or Korea).
+- **Controls:** keyboard and Xbox-style controllers for two players, two ready-made layouts, full remapping.
+- **Online versus for two PCs**, with rollback.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/QuietClubGames/ReSho64/main/docs/images/fight_ship.png" alt="Ukyo against Galford on the ship" width="350"> <img src="https://raw.githubusercontent.com/QuietClubGames/ReSho64/main/docs/images/super_ink.png" alt="An ink-drawn super move" width="350">
+<img src="https://raw.githubusercontent.com/QuietClubGames/ReSho64/main/docs/images/menu_widescreen.png" alt="The Widescreen page" width="350"> <img src="https://raw.githubusercontent.com/QuietClubGames/ReSho64/main/docs/images/fight_sunset.png" alt="Hanzo against Kazuki at sunset" width="350">
+</p>
+
+### Known gaps
+
+- Not yet compared frame by frame with the arcade board.
+- Online play is for two players and connects directly: over the internet the host needs UDP port 7600
+  forwarded on their router, or both players use a virtual-LAN tool. No lobby or matchmaking.
+- The sound chip's echo effect is not reproduced.
+- Setup is not code-signed. Windows only.
+
+If something goes wrong, please open an issue and attach `sams64.log` from the install folder (the run before
+it is `sams64.old.log`), and `setup.log` if the problem was with installing.
+
+<sub>An unofficial fan project, not affiliated with or endorsed by SNK. Samurai Shodown and Hyper Neo Geo 64
+are trademarks of their owners.</sub>

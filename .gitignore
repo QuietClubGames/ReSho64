@@ -1,0 +1,66 @@
+# --- Game content: never commit (copyrighted; everyone uses their own dump) ---
+*.zip
+*.bin
+roms/
+work/
+# C translated from the game's program, and files generated from it
+recomp/generated/
+recomp/sams64.syms.toml
+recomp/runtime/func_table.cpp
+
+# --- Downloaded toolchain (N64Recomp, Ghidra, JDK, MAME source) ---
+third_party/
+
+# --- Build output ---
+recomp/build_obj/
+recomp/*.exe
+recomp/runtime/recomp.h
+recomp/recomp_log.txt
+tools/**/*.exe
+
+# --- Runs, captures, logs ---
+recomp/*.log
+recomp/*.log.out
+recomp/*.wav
+recomp/*.png
+recomp/frames*/
+recomp/hdtest/
+recomp/nettest/
+recomp/run*.txt
+*.bmp
+
+# --- Per-player files written next to the exe ---
+recomp/settings.ini
+recomp/controls.ini
+recomp/nvram.bin
+recomp/nvram.bin.tmp
+recomp/menu_art.png
+
+# --- misc ---
+__pycache__/
+recomp/*.out
+recomp/soak_script.txt
+
+# --- Installer packages (tools/install/make_package.py) ---
+dist/
+tools/install/*.ico
+
+# --- Samurai Shodown 64 project: test runs and captures ---
+recomp/frames_*/
+recomp/shots*/
+recomp/optram/
+recomp/*.nvram
+recomp/*.bmp
+recomp/kernel_funcs.txt
+recomp/sams64.syms.toml
+
+# --- Artwork pulled out of the game for the owner to work on (tools/extract_art.py): never commit ---
+extracted_art/
+recomp/wide2d/
+widescreen_work/
+widescreen_art/
+recomp/widescreen_art/
+
+# --- Test input scripts made by tools/mashscript.py, and previews copied in for a test ---
+recomp/mash*.txt
+recomp/previews/
