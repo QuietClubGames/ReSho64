@@ -36,6 +36,39 @@ code-signed, so Windows may say "Windows protected your PC": choose **More info*
 <img src="https://raw.githubusercontent.com/QuietClubGames/ReSho64/main/docs/images/menu_widescreen.png" alt="The Widescreen page" width="350"> <img src="https://raw.githubusercontent.com/QuietClubGames/ReSho64/main/docs/images/fight_sunset.png" alt="Hanzo against Kazuki at sunset" width="350">
 </p>
 
+**Arcade 4:3 or widescreen:** the arcade picture is 4:3, and that is how the game starts. For widescreen, open
+the menu and set **Display → Picture shape: Widescreen** (with Graphics: Enhanced). The same moment both ways:
+
+<p align="center"><img src="https://raw.githubusercontent.com/QuietClubGames/ReSho64/main/docs/images/compare_43_wide.png" alt="The same moment in arcade 4:3 and in widescreen" width="720"></p>
+
+### The menu
+
+Press **Tab** or **Esc** on the keyboard, or **Back + Start** together on a controller (View + Menu on newer
+Xbox pads). The game pauses while it is open. Move with the D-pad, stick or arrow keys; choose with **A** or
+**Enter**; go back with **B** or **Esc**; switch pages with **LB / RB** or **Q / E**; close with **Start** or
+**Tab**.
+
+### Controls
+
+Insert a coin, then press Start (with **Free play** on, in the menu's Game page, Start alone is enough). The
+cabinet has a stick and four buttons: **A** weak slash, **B** strong slash, **C** kick, and **D**, which moves
+your fighter around the arena when held with the stick.
+
+| | Controller (Standard) | Keyboard, player 1 | Keyboard, player 2 |
+|---|---|---|---|
+| Move | D-pad or left stick | Arrow keys | R F D G |
+| A weak slash | X | Z | A |
+| B strong slash | Y | X | S |
+| C kick | A | C | Q |
+| D move around | B or RB | V | W |
+| Start | Start | 1 | 2 |
+| Insert coin | Back | 5 | 6 |
+| Menu | Back + Start | Tab or Esc | |
+
+There is also a **Neo Geo pad** layout (A B X Y = A B C D), and every key and button can be changed in the
+menu's Controls page. **Alt+Enter** or **F11**: window / full screen. **F9**: enhanced graphics on / off.
+**F2**: the arcade's Test button (operator menu).
+
 ### Known gaps
 
 - Not yet compared frame by frame with the arcade board.

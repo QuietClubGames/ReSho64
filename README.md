@@ -161,7 +161,12 @@ Standard scheme.
 
 Turn it on with **Display → Picture shape: Widescreen** (it needs Enhanced graphics). Fights then fill a 16:9
 screen: the game's own 3D arena simply carries on at the sides. The title, character select and other flat
-screens stay 4:3, with black sides or a dark blurred copy of the picture (your choice).
+screens stay 4:3, with black sides or a dark blurred copy of the picture (your choice). The game starts in
+the arcade's 4:3 until you turn widescreen on. The same moment both ways:
+
+<div align="center">
+<img src="docs/images/compare_43_wide.png" alt="The same moment in arcade 4:3 and in widescreen" width="820">
+</div>
 
 <div align="center">
 <img src="docs/images/super_ink.png" alt="An ink-drawn super move in widescreen" width="400"> <img src="docs/images/super_ice.png" alt="Rimururu's ice super move" width="400">
