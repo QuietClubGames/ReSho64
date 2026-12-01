@@ -54,7 +54,7 @@ static void apply(int save) {
 }
 
 static void host_settings_changed(void) { apply(1); }
-static const char* host_controller_name(int i) { return pad_player_connected(i) ? "Xbox controller" : nullptr; }
+static const char* host_controller_name(int i) { return pad_player_name(i); }
 static void host_start_capture(int action) { g_capture = action; g_capture_t = 0; }
 static int host_capturing(void) { return g_capture; }
 static void host_reset_bindings(void) { bind_defaults(); }
@@ -172,6 +172,7 @@ static const UiHost k_host = {
     host_online_active, host_online_status, host_local_address, host_online_host, host_online_join, host_online_leave,
     host_online_ping,
     bind_pad_count, bind_pad_at, bind_stick, bind_set_stick, bind_scheme, bind_set_scheme,
+    bind_swap, bind_set_swap,
 };
 
 void menu_host_init(void) {
@@ -181,7 +182,7 @@ void menu_host_init(void) {
 }
 
 // ---------------------------------------------------------------- input
-static uint32_t g_prev_held;
+static uint64_t g_prev_held;
 static int g_prev_dir;
 static float g_dir_timer;
 static bool g_combo_latched;
@@ -261,16 +262,19 @@ static void keyboard(void) {
 }
 
 static void controller(float dt) {
-    uint32_t held = pad_held_all();
-    uint32_t pressed = held & ~g_prev_held;
-    const uint32_t back_bit = 1u << SRC_BACK, start_bit = 1u << SRC_START;
+    uint64_t held = pad_held_all();
+    uint64_t pressed = held & ~g_prev_held;
+    // Back + Start, or whatever buttons are on coin and Start (a Saturn pad has no Back)
+    const uint64_t back_bit = SRC_BIT(SRC_BACK) | bind_menu_coin_bits(), start_bit = SRC_BIT(SRC_START) | bind_menu_start_bits();
 
     // hot-plug notices
     for (int i = 0; i < 2; i++) {
         int c = pad_player_connected(i);
         if (c != g_prev_connected[i]) {
-            char b[64];
-            snprintf(b, sizeof b, "Controller %d %s", i + 1, c ? "connected" : "disconnected");
+            char b[96];
+            const char* name = pad_player_name(i);
+            if (c && name) snprintf(b, sizeof b, "Player %d: %s", i + 1, name);
+            else snprintf(b, sizeof b, "Controller %d %s", i + 1, c ? "connected" : "disconnected");
             ui_toast(b);
             g_prev_connected[i] = c;
         }
@@ -279,10 +283,9 @@ static void controller(float dt) {
     // remapping: the next newly pressed button (not the one that started it)
     if (g_capture >= 0) {
         g_capture_t += dt;
-        uint32_t p = pressed;
+        uint64_t p = pressed;
         if (p) {
-            int src = 0;
-            while (!(p & (1u << src))) src++;
+            const int src = __builtin_ctzll(p);
             const int r = bind_toggle_pad(g_capture, src);
             char b[96];
             if (r > 0) snprintf(b, sizeof b, "%s added", pad_src_name(src));
@@ -306,17 +309,18 @@ static void controller(float dt) {
     if (!(held & (back_bit | start_bit))) g_combo_latched = false;
 
     if (ui_menu_visible() && ui_menu_wants_pause() && !g_combo_latched) {
-        if (pressed & (1u << SRC_A)) ui_key(UI_OK, UI_DEV_PAD);
-        if (pressed & (1u << SRC_B)) ui_key(UI_BACK, UI_DEV_PAD);
-        if (pressed & (1u << SRC_LB)) ui_key(UI_PREV_TAB, UI_DEV_PAD);
-        if (pressed & (1u << SRC_RB)) ui_key(UI_NEXT_TAB, UI_DEV_PAD);
+        // other controllers: button 1 OK, 2 back, 5 and 6 the tabs
+        if (pressed & (SRC_BIT(SRC_A) | SRC_J(1))) ui_key(UI_OK, UI_DEV_PAD);
+        if (pressed & (SRC_BIT(SRC_B) | SRC_J(2))) ui_key(UI_BACK, UI_DEV_PAD);
+        if (pressed & (SRC_BIT(SRC_LB) | SRC_J(5))) ui_key(UI_PREV_TAB, UI_DEV_PAD);
+        if (pressed & (SRC_BIT(SRC_RB) | SRC_J(6))) ui_key(UI_NEXT_TAB, UI_DEV_PAD);
         if ((pressed & start_bit) && !(held & back_bit)) ui_key(UI_CLOSE, UI_DEV_PAD);
         // directions from the D-pad or the stick, with key repeat
         int dir = pad_stick_dir();
-        if (held & (1u << SRC_DUP)) dir |= 1;
-        if (held & (1u << SRC_DDOWN)) dir |= 2;
-        if (held & (1u << SRC_DLEFT)) dir |= 4;
-        if (held & (1u << SRC_DRIGHT)) dir |= 8;
+        if (held & SRC_BIT(SRC_DUP)) dir |= 1;
+        if (held & SRC_BIT(SRC_DDOWN)) dir |= 2;
+        if (held & SRC_BIT(SRC_DLEFT)) dir |= 4;
+        if (held & SRC_BIT(SRC_DRIGHT)) dir |= 8;
         int fire = 0;
         if (dir != g_prev_dir) { fire = dir != 0; g_dir_timer = 0.38f; }
         else if (dir) { g_dir_timer -= dt; if (g_dir_timer <= 0) { fire = 1; g_dir_timer = 0.085f; } }
@@ -351,10 +355,10 @@ int menu_host_input_blocked(void) {
     static int frames;
     if (ui_menu_wants_pause()) { blocked = true; frames = 0; return 1; }
     if (!blocked) return 0;
-    uint32_t held = pad_held_all();
+    uint64_t held = pad_held_all();
     if (!held && !keys_bound_held()) blocked = false;
     else if (++frames > 30) {
-        fe_log("menu: controls still held %08X after closing the menu; controls back anyway", (unsigned)held);
+        fe_log("menu: controls still held %llX after closing the menu; controls back anyway", (unsigned long long)held);
         blocked = false;
     }
     return blocked;

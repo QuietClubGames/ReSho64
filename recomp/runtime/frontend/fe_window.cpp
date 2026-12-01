@@ -209,6 +209,7 @@ static LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l) {
         // DXGI leaves exclusive full screen when another program takes focus; take the monitor back on return
         if (w && g_mode == DISPLAY_EXCLUSIVE) g_reclaim_exclusive = true;
         break;
+    case WM_DEVICECHANGE: pad_devices_changed(); break;     // a controller may have come or gone
     case WM_ENTERSIZEMOVE: g_in_sizemove = true; break;
     case WM_EXITSIZEMOVE: g_in_sizemove = false; break;
     case WM_KEYDOWN: push_key((int)w | ((l & (1 << 30)) ? KEY_REPEAT : 0)); return 0;
@@ -524,11 +525,11 @@ int fe_dialog_frame(const char* title, const char* body, const char* key, const 
         else if (vk == VK_ESCAPE) result = 2;
     }
     pad_poll();
-    static uint32_t prev_held = ~0u;
-    const uint32_t held = pad_held_all(), pressed = held & ~prev_held;
+    static uint64_t prev_held = ~0ull;
+    const uint64_t held = pad_held_all(), pressed = held & ~prev_held;
     prev_held = held;
-    if (pressed & (1u << SRC_A)) result = 1;
-    if (pressed & (1u << SRC_B)) result = 2;
+    if (pressed & (SRC_BIT(SRC_A) | SRC_J(1))) result = 1;
+    if (pressed & (SRC_BIT(SRC_B) | SRC_J(2))) result = 2;
     ui_dialog(title, body, key, label);
     ui_update(dt);
     g_blit_dim = g_blit_blur = 0.75f;

@@ -406,6 +406,15 @@ def install(build, roms, exe_tmp, dest):
             os.makedirs(os.path.join(dest, "roms"), exist_ok=True)
             shutil.move(os.path.join(roms, sub), target)
     shutil.copyfile(exe_tmp, exe)
+    # Controller support (SDL2 and the community list of controllers, tools/install/sdl): next to the game, which
+    # loads them at start. Without them it reads Xbox controllers (XInput) and other ones (DirectInput) itself.
+    for f in ("SDL2.dll", "gamecontrollerdb.txt"):
+        src = os.path.join(HERE, "sdl", f)
+        if os.path.isfile(src):
+            try:
+                shutil.copyfile(src, os.path.join(dest, f))
+            except OSError as e:
+                say(f"{f}: not installed ({e}); the game reads controllers without SDL")
     return exe
 
 

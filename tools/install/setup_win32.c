@@ -450,7 +450,8 @@ static int uninstall(const wchar_t *dir, int quiet, int purge) {
                                   L"Choose No to keep them for next time.",
                             P_PRODUCT, MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES;
     static const wchar_t *files[] = {P_EXE, L"setup.log", L"sams64.log", L"sams64.old.log", L"nvram.bin.tmp",
-                                     L"menu_art.png", L"menu_art.jpg", L"menu_art.jpeg"};
+                                     L"menu_art.png", L"menu_art.jpg", L"menu_art.jpeg", L"SDL2.dll",
+                                     L"gamecontrollerdb.txt"};
     for (unsigned i = 0; i < sizeof files / sizeof files[0]; i++) delete_in(dir, files[i]);
     /* folders: the ROM data unpacked from the player's sets (just the two folders Setup made; "roms" itself only
      * if that leaves it empty), a build that was interrupted, and the log folder the NVIDIA driver leaves in the

@@ -112,6 +112,8 @@ static int get_lstick(void) { return H->get_stick(g_ctl_player * 2); }
 static void set_lstick(int v) { H->set_stick(g_ctl_player * 2, v); }
 static int get_rstick(void) { return H->get_stick(g_ctl_player * 2 + 1); }
 static void set_rstick(int v) { H->set_stick(g_ctl_player * 2 + 1, v); }
+static int get_swap(void) { return H->get_swap(); }
+static void set_swap(int v) { H->set_swap(v); }
 static int get_scheme(void) { return H->get_scheme(g_ctl_player); }
 static void set_scheme(int v) { H->set_scheme(g_ctl_player, v); }
 // The Controls page shows one group of controls at a time, so that it is never a long list.
@@ -192,7 +194,7 @@ static const char* const k_filter[] = {"Sharp", "Smooth", "Scanlines", "CRT", "C
 static const char* const k_pacing[] = {"Arcade speed  59.43 Hz", "Display vsync"};
 static const char* const k_player[] = {"Player 1", "Player 2"};
 static const char* const k_role[] = {"The arcade stick", "Off"};
-static const char* const k_scheme[] = {"Standard", "Neo Geo pad", "Custom"};
+static const char* const k_scheme[] = {"Standard", "Neo Geo pad", "Saturn / Mega Drive", "Custom"};
 static const char* const k_view[] = {"Stick and buttons", "Cabinet, sticks, starting over"};
 static const char* const k_offon[] = {"Off", "On"};
 static const char* const k_difficulty[] = {"Easy", "Normal", "Hard", "Hardest"};
@@ -266,8 +268,9 @@ static const Item k_audio[] = {
     TOGGLE("Mute", "Silence all sound.", get_mute, set_mute),
 };
 static const Item k_controls[] = {
-    INFO("Controllers", "Xbox controllers: the first one connected is player 1, the second is player 2.", info_controllers),
-    CHOICE("Player", "Whose keys and buttons to change. Each row shows the keyboard key, then the controller buttons.", get_player, set_player, k_player, nullptr),
+    INFO("Controllers", "Xbox-style controllers and other USB pads, adapters and sticks. The first connected is player 1 (Xbox-style ones first).", info_controllers),
+    TOGGLE("Swap controllers", "On: the first controller connected is player 2 and the second is player 1.", get_swap, set_swap),
+    CHOICE("Player", "Whose keys and buttons to change. Each row shows the key, then the buttons of the player's kind of controller.", get_player, set_player, k_player, nullptr),
     CHOICE("Control scheme", "Ready-made controller layouts. Change any control and this becomes Custom, which is kept for you.", get_scheme, set_scheme, k_scheme, nullptr),
     CHOICE("Show", "The controls come in two groups. Choose a control and press Enter to change its key and buttons.", get_view, set_view, k_view, nullptr),
     // the stick and the four buttons

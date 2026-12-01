@@ -146,7 +146,10 @@ for nme in names:
 # the test ending, not the game going wrong: such a copy is not counted against the result (its memory
 # checks on the way, printed above, still are).
 for nme in ('host', 'join'):
-    if prints[nme] is None and '(frame %d)' % a.frames in ''.join(l for l in result(nme)[1] if 'lost' in l):
+    # (The copy's message gives the frame it was on: the last one is numbered frames - 1 or frames, depending on
+    # where in that frame the link dropped; and it says "lost" or "left the game".)
+    ended = ''.join(l for l in result(nme)[1] if 'lost' in l or 'left the game' in l)
+    if prints[nme] is None and any('(frame %d)' % f in ended for f in (a.frames - 1, a.frames)):
         print('%-5s closed second, on the last frame: not counted' % nme)
         del prints[nme]
 ok = len(prints) >= 2 and len(set(prints.values())) == 1 and None not in prints.values()

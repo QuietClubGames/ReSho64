@@ -1,5 +1,17 @@
 # ReSho 64 release notes
 
+## 0.1.1
+
+- **Almost any controller.** Controllers are now read through SDL2 and the community SDL_GameControllerDB,
+  as ReFury does: PlayStation, Switch and 8BitDo pads, Saturn and Mega Drive / Genesis USB pads and adapters
+  (the Mayflash Saturn adapter, Retro-Bit Genesis pads...) and arcade sticks, with their buttons in place.
+  Setup installs `SDL2.dll` and `gamecontrollerdb.txt` next to the game.
+- **Saturn / Mega Drive scheme:** A B C on the bottom row, D on X, coin on L (Mode), L + Start for the menu.
+- A controller that isn't in the list still works: it joins at the first press of one of its buttons, and
+  its numbered buttons (BTN 1, BTN 2...) can be set on the Controls page.
+- **Controls → Swap controllers** swaps player 1 and player 2.
+- Not yet tried with a real Saturn or Genesis pad: reports welcome.
+
 ## 0.1.0 (first test release)
 
 <p align="center"><img src="https://raw.githubusercontent.com/QuietClubGames/ReSho64/main/docs/images/fight_snow.png" alt="Haohmaru against Nakoruru in the snow, widescreen" width="720"></p>

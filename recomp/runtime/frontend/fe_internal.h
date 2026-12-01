@@ -79,13 +79,24 @@ bool video_focused(void);
 // ---- controls (fe_input.cpp) ----
 // A player's controls, as on the cabinet: the stick's four directions, the buttons A B C D, Start, coin.
 enum { FB_UP, FB_DOWN, FB_LEFT, FB_RIGHT, FB_B1, FB_B2, FB_B3, FB_B4, FB_START, FB_COIN, FB_COUNT };
+// Controller inputs a control can take: an Xbox-style (XInput) controller's buttons, then buttons 1-32 of
+// any other game controller (DirectInput: USB pads and adapters, arcade sticks). A hat switch on those
+// counts as the D-pad. Sets of them are uint64_t masks of SRC_BIT()s.
 enum { SRC_NONE = 0, SRC_DUP, SRC_DDOWN, SRC_DLEFT, SRC_DRIGHT, SRC_START, SRC_BACK, SRC_LS, SRC_RS,
-       SRC_LB, SRC_RB, SRC_A, SRC_B, SRC_X, SRC_Y, SRC_LT, SRC_RT, SRC_COUNT };
+       SRC_LB, SRC_RB, SRC_A, SRC_B, SRC_X, SRC_Y, SRC_LT, SRC_RT, SRC_J1, SRC_COUNT = SRC_J1 + 32 };
+#define SRC_BIT(s) ((uint64_t)1 << (s))
+#define SRC_J(n) SRC_BIT(SRC_J1 + (n) - 1)       // button n (1-32) of a DirectInput controller
 void pad_init(void);
 void pad_poll(void);                       // once per displayed frame
+void pad_devices_changed(void);            // Windows says a device came or went (WM_DEVICECHANGE)
 int  pad_player_connected(int player);
-uint32_t pad_held_all(void);               // SRC_* bits held on any connected pad
+const char* pad_player_name(int player);   // the controller's name, NULL when none
+uint64_t pad_held_all(void);               // SRC_* bits held on any connected pad
 int  pad_stick_dir(void);                  // left stick on any pad: bit0 up, 1 down, 2 left, 3 right
+uint64_t bind_menu_start_bits(void);       // the controller buttons on either player's Start / coin: held
+uint64_t bind_menu_coin_bits(void);        //   together, they open the menu (like Back + Start)
+int  bind_swap(void);                      // 1: the first controller is player 2, the second player 1
+void bind_set_swap(int on);
 // remappable actions: player * 16 + FB_*
 const char* bind_pad_name(int action);     // the first controller button on it
 int  bind_pad_count(int action);           // how many controller buttons it has
@@ -96,7 +107,7 @@ void bind_clear_pad(int action);
 int  bind_set_key(int action, int vk);     // 0 if that key can't be used
 int  bind_stick(int index);                // index = player * 2 + (0 left, 1 right): 0 the arcade stick, 1 off
 void bind_set_stick(int index, int v);
-int  bind_scheme(int player);              // 0 Standard, 1 Neo Geo pad, 2 Custom
+int  bind_scheme(int player);              // 0 Standard, 1 Neo Geo pad, 2 Saturn / Mega Drive, 3 Custom
 void bind_set_scheme(int player, int v);
 void bind_defaults(void);
 int  bind_deadzone_percent(void);

@@ -40,7 +40,7 @@ SOURCE_PREFIXES = ("recomp/sams64.toml", "recomp/runtime/", "tools/data/", "tool
                    "tools/sections.py", "tools/make_symbols.py", "tools/find_kernel_funcs.py",
                    "tools/make_func_table.py", "tools/make_recomp_header.py", "tools/fix_generated.py",
                    "tools/install/build_from_rom.py", "tools/install/make_previews.py", "tools/install/rom_art.py", "tools/install/product.py", "LICENSE.md",
-                   "licenses/")
+                   "tools/install/sdl/", "licenses/")
 NEVER_PACKAGE = (".bin", ".zip", ".bmp", ".wav", ".log", ".ini", ".exe", ".o")   # dumps, saves, ROM sets, builds
 PY_LIB_SKIP = {"test", "idlelib", "tkinter", "turtledemo", "ensurepip", "site-packages", "__pycache__", "lib2to3",
                "pydoc_data", "venv", "unittest", "sqlite3", "curses", "msilib", "distutils"}
@@ -381,15 +381,24 @@ The cabinet has a stick and four buttons:
   A B C D             Z X C V                     A S Q W
   Start / coin        1 / 5                       2 / 6
 
-Xbox-style controllers: the first one connected is player 1, the second is player 2.
+Controllers are read through SDL2 and the community controller list (SDL2.dll and gamecontrollerdb.txt
+next to the game): Xbox, PlayStation, Switch and 8BitDo pads, Saturn and Mega Drive / Genesis USB pads and
+adapters (Mayflash, Retro-Bit...), arcade sticks. Each is shown in the Xbox layout. The first one connected
+is player 1, the second player 2 (menu, Controls, Swap controllers turns that round).
   Standard scheme (default):  D-pad or left stick moves; X = A, Y = B, A = C, B or RB = D
   Neo Geo pad scheme:         A = A, B = B, X = C, Y = D
-  Start = Start, Back (View) = coin. Every key and button can be changed in the menu's Controls page.
+  Saturn / Mega Drive scheme: A B C = A B C, X (or Z) = D, L (Mode) = coin; L + Start opens the menu
+  Start = Start, Back (View) = coin.
+A controller that isn't in the list takes part from the first press of one of its buttons; its buttons are
+numbered (BTN 1, BTN 2 ...): 1 2 3 4 = A B C D, 10 = Start, 9 = coin to begin with.
+Every key and button can be changed in the menu's Controls page: choose the control, press Enter, press
+the button.
 
 
 THE MENU
 --------
-Back + Start on a controller, or Tab / Esc on the keyboard. The game pauses while it is open.
+Back + Start on a controller (or its coin and Start buttons together), or Tab / Esc on the keyboard. The
+game pauses while it is open.
 
   Display   window / borderless / full screen, window size, monitor, picture shape (4:3, stretch,
             whole-number scale, widescreen), enhanced or original graphics, quality, screen filter
@@ -398,7 +407,8 @@ Back + Start on a controller, or Tab / Esc on the keyboard. The game pauses whil
             move, round won portrait and so on) is shown in widescreen, with a preview picture of each
             choice
   Audio     volume, mute
-  Controls  control scheme, keys and controller buttons, sticks, dead zone, restore defaults
+  Controls  swap controllers, control scheme, keys and controller buttons, sticks, dead zone,
+            restore defaults
   Game      free play; language / region: Japan, USA, World or Korea (applies after a restart)
   Rules     the arcade operator's settings: difficulty, rounds to win (1 player and versus), continue,
             violence level (3 = red blood, the default here; 1 and 2 = a white splash, the arcade's
@@ -435,6 +445,7 @@ YOUR FILES (in the install folder)
 ----------------------------------
   settings.ini    the menu's settings
   controls.ini    keys, controller buttons and schemes (the comments at its top explain it)
+  SDL2.dll, gamecontrollerdb.txt   controller support (SDL2 and the community list of controllers)
   nvram.bin       the arcade's own save memory: operator settings and records
   sams64.log      what happened in the last run (sams64.old.log is the run before)
   setup.log       what Setup did

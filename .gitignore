@@ -12,6 +12,9 @@ recomp/runtime/func_table.cpp
 third_party/
 
 # --- Build output ---
+# controller support copied next to the dev build for testing (the real ones are in tools/install/sdl)
+recomp/SDL2.dll
+recomp/gamecontrollerdb.txt
 recomp/build_obj/
 recomp/*.exe
 recomp/runtime/recomp.h

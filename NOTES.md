@@ -165,6 +165,51 @@ redo function discovery). Run headless: `tools\run_recomp.ps1 -Frames N -Log run
 - Test: `SAMS64_TEST_HOLD` (goes through the bindings) and an `--input-script` with the same presses
   end with the same RAM fingerprint.
 
+## Almost any controller: SDL2, with DirectInput as the fallback (2026-12-01, 0.1.1)
+- A player reported a Mayflash adapter with a Saturn pad and a Retro-Bit Genesis USB pad weren't seen
+  (only XInput was read). The user chose SDL2 + SDL_GameControllerDB, as ReFury 0.1.4 does, so the four
+  recomps (ReFury, ReSho 64, ReLayer, ReBuriki) work the same way. Recipe: `D:\Buriki\work\pads\SDL-APPROACH.md`.
+- Files: `tools/install/sdl/` (SDL2.dll 2.30.10 64-bit, sha256 f1a82c29...6ec72, official release zip;
+  gamecontrollerdb.txt at SDL_GameControllerDB commit 9d63598d, sha256 e0e58f7d...4854b; README-SDL.txt),
+  `licenses/LICENSE-SDL2.txt` and `LICENSE-SDL_GameControllerDB.txt` (zlib), all copied from ReFury.
+  `make_package.py` packs `tools/install/sdl/`; `build_from_rom.py install()` copies the dll and the list
+  next to the game; the uninstaller (`setup_win32.c`) deletes them. For dev runs copy both next to
+  `recomp\sams64.exe` (ignored by git).
+- `fe_input.cpp`: SDL2.dll loaded at run time from the exe's folder (~30 functions by GetProcAddress,
+  SDL2's stable C ABI, as ReFury). Hint `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS`, events off, state read each
+  frame (`SDL_GameControllerUpdate`). Controllers SDL knows go into `g_slot` in the Xbox layout, so the
+  schemes apply. `SAMS64_NO_SDL=1` skips SDL.
+- Unlike ReFury, a device SDL doesn't know isn't given a 10-button Xbox-style mapping: it is read as a plain
+  joystick (buttons 1-32 -> `SRC_J1`.., `btn1`.. in `controls.ini`, "BTN n" in the menu; hat 0 -> D-pad; axes
+  0/1 -> left stick). Masks are `uint64_t` (`SRC_BIT`, `SRC_J`). Defaults for those in every scheme
+  (MAME-like): buttons 1 2 3 4 = A B C D, 10 Start, 9 coin. Such a device takes part only from its first
+  button / hat press: this PC's Keychron K10 HE keyboard and Keychron Link receiver each show up as a
+  16-button, 6-axis joystick (ReFury and ReBuriki saw the same).
+- Without SDL2.dll: XInput plus DirectInput read directly (Windows' `dinput8.dll` loaded at run time,
+  `<initguid.h>` GUIDs, our own DIJOYSTATE-like format, axes -32767..32767, no SetCooperativeLevel).
+  XInput pads are skipped in DirectInput when `DIPROP_GUIDANDPATH` has `IG_`. `EnumDevices` runs on a
+  thread (start, `WM_DEVICECHANGE`, a pad that stops answering) and hands devices over under an SRW lock.
+  `SAMS64_NO_DINPUT=1` skips it. Same first-press rule and BTN n bindings.
+- Schemes: Standard, Neo Geo pad, and new **Saturn / Mega Drive** (`sega` in controls.ini): SDL's list maps
+  those pads' A B C to A, B, RT; X Y to X, Y; Z to a shoulder; Saturn L / Mega Drive Mode to LT (Mayflash
+  Saturn Adapter, Retro Bit Sega Genesis Adapter lines checked). So A B C = A B RT, D = X LB RB, coin = LT
+  or Back. The menu opens with any button on coin + any on Start (Back + Start in Standard, L + Start
+  there). On unlisted pads button 1 OK, 2 back, 5 / 6 tabs. The menu's control rows show the buttons of
+  the kind of pad the player has (Xbox layout or numbered); three per control per kind.
+- Player order: the Xbox-layout slots first, then unlisted pads in the order of their first press.
+  `swap_controllers = 1` (Controls > Swap controllers) turns P1 / P2 round. The connect message names the pad.
+- Tests: clean boot still `9AEE0418C438E8BB` with SDL loaded (it found this PC's Xbox Series X controller and
+  held back the two Keychrons) and with `SAMS64_NO_SDL`. `SAMS64_TEST_HOLD` names `j1`..`j32`, `jup`
+  `jdown` `jleft` `jright` press an unlisted pad's buttons as player 1's: j9 j10 j1-j4 jup jleft give the
+  same fingerprint (5E04B6869D7DCF41 at 2400 frames) as coin start a-d up left, also with `p1_scheme = sega`
+  and with hand-written `btn11` / `BTN12` lines.
+- `tools/netplay_test.py --frames 3000 --fast` failed about one run in two, with or without the new
+  controller code: whichever copy stops first drops the link, and the other, still on its last frame,
+  reports "The other player left the game. (frame 2999)". The test excused that only as "lost" at frame
+  3000. Fixed in the test (both wordings, frame N-1 or N). Since: 8 runs PASS (2 with the excused ending),
+  and `--frames 6000 --sim "60,20,3"` PASS with 89 of 89 memory checks the same.
+- Not tested: a real Saturn / Genesis / PlayStation pad (none here), hot-plugging, the Controls page by eye.
+
 ## Arcade options (2026-11-12)
 - Found with `tools/testmenu.py`, which presses Test, walks the operator menu and prints the nvram
   bytes that changed. The settings block starts at nvram 0x2000 with the text "BACKUP M 000"; each
@@ -350,7 +395,7 @@ The user's rule: no unlock option unless they have everything a proper character
 - Installer: `build_from_rom.py` on its own, and the packaged `Setup.exe` silently to
   `dist\ReSho 64` with PATH cut to Windows' folders: both build and boot the game. Setup's window
   photographed with `/shot=` (`dist\setup_shot.png`).
-- Not tested: a real controller, the keyboard by hand, two real PCs online, exclusive full screen,
+- Not tested: a real controller (other pads: see above), the keyboard by hand, two real PCs online, exclusive full screen,
   the uninstaller, a full play-through to the ending.
 
 ## Next

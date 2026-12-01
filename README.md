@@ -25,7 +25,8 @@ An unofficial PC version of SNK's 1997 Hyper Neo Geo 64 arcade fighter, in wides
 > contains only ReSho 64's own code and the open-source tools it uses.
 
 > [!TIP]
-> **The pause menu:** press **Tab** or **Esc** (on a controller, **Back + Start**).
+> **The pause menu:** press **Tab** or **Esc** (on a controller, **Back + Start**, or the buttons on coin and
+> Start together).
 
 > [!WARNING]
 > **This is an early test release.** The game has been played by hand from power on through fights, and in
@@ -57,7 +58,7 @@ An unofficial PC version of SNK's 1997 Hyper Neo Geo 64 arcade fighter, in wides
 | **Widescreen** | Fights fill a 16:9 screen, with more of the arena at the sides. The full-screen artwork (sword clashes, super moves, win portraits) is placed for widescreen too, and the menu shows a preview of each choice. |
 | **Sharper 3D** | Fighters and stages redrawn on your graphics card at your screen's resolution. Or keep the arcade's own 512×448 picture (F9 switches). |
 | **Your screen, your way** | Window, borderless or exclusive full screen; 4:3, stretched or pixel-perfect scaling; sharp, smooth, scanlines, or the look of an arcade monitor (**CRT**, flat or curved). |
-| **Controls** | Keyboard and Xbox-style controllers for two players, two ready-made controller layouts and full remapping. |
+| **Controls** | Keyboard, Xbox-style controllers and other USB pads, adapters and arcade sticks for two players, two ready-made controller layouts and full remapping. |
 | **Arcade settings in a menu** | Free play, difficulty, rounds to win, continue, violence level and more, without the operator menu. |
 | **Every region** | Japan, USA, World or Korea, from the menu. |
 | **Online versus (experimental)** | Two players over the internet or a home network, with rollback. See [Playing online](#playing-online-experimental). |
@@ -81,7 +82,8 @@ blood-red finishes come straight from the 2D games.
 - A graphics card with Direct3D 11.
 - Your own `sams64.zip` and `hng64.zip` (see the note at the top).
 - About 600 MB of free disk space while installing. The installed game takes about 160 MB.
-- A keyboard, or one or two Xbox-style (XInput) controllers.
+- A keyboard, or one or two game controllers: Xbox, PlayStation, Switch and 8BitDo pads, Saturn and
+  Mega Drive / Genesis USB pads and adapters (Mayflash, Retro-Bit...), arcade sticks: almost any.
 
 ## Install
 
@@ -138,23 +140,36 @@ moves your fighter around the arena when held with the stick.
 
 ### Controllers
 
-The first controller connected is player 1, the second player 2.
+Controllers are read through [SDL2](https://www.libsdl.org/) and the community
+[SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB), as in many emulators: thousands of pads,
+adapters and sticks are known with their buttons in place (Xbox, PlayStation, Switch, 8BitDo, the Mayflash
+Saturn adapter, Retro-Bit Genesis pads...). Each of those is shown in the Xbox layout (A B X Y, LB RB, LT RT).
+The first controller connected is player 1, the second player 2; **Controls → Swap controllers** turns that
+round. Choose a **Control scheme** for each player:
 
-| | Standard (default) | Neo Geo pad |
-|---|---|---|
-| Stick | D-pad or left stick | D-pad or left stick |
-| A weak slash | X | A |
-| B strong slash | Y | B |
-| C kick | A | X |
-| D move around | B or RB | Y |
-| Start / insert coin | Start / Back | Start / Back |
-| Menu | Back + Start | Back + Start |
+| | Standard (default) | Neo Geo pad | Saturn / Mega Drive |
+|---|---|---|---|
+| Stick | D-pad or left stick | D-pad or left stick | D-pad |
+| A weak slash | X | A | A |
+| B strong slash | Y | B | B |
+| C kick | A | X | C |
+| D move around | B or RB | Y | X (or Z) |
+| Start / insert coin | Start / Back | Start / Back | Start / L (Mode on a Mega Drive pad) |
+| Menu | Back + Start | Back + Start | L + Start |
+
+A controller that isn't in the list still works: it takes part from the first press of one of its buttons
+(some devices that aren't controllers, like a wireless keyboard's receiver, say they are, and must not take a
+player's place). Its buttons are numbered: 1, 2, 3, 4 are A, B, C, D, 10 is Start and 9 is coin to begin with,
+and its D-pad or left stick moves. If a button does something else on yours, change it (below); it takes a
+few seconds per control. On such a controller, buttons 9 + 10 together open the menu, 1 chooses and 2 goes
+back.
 
 ### Changing controls
 
 On the menu's Controls page, choose **Player** and the control, and press Enter (A on a controller). Press a
 controller button to add it (again to take it off; up to three per control), or a key to make it the
-keyboard key. Esc closes the box. **Restore defaults** puts both players back on the original keys and the
+keyboard key. The buttons of a controller that isn't in the list show as **BTN 1**, **BTN 2**...; each
+row shows the buttons of the kind of controller that player has. Esc closes the box. **Restore defaults** puts both players back on the original keys and the
 Standard scheme.
 
 ## Widescreen
@@ -191,15 +206,15 @@ own way. The **Widescreen** page of the menu has a row for each, with a picture 
 
 ## The menu
 
-Press **Tab** or **Esc** on the keyboard, or **Back + Start** on a controller. The game pauses while the menu
-is open. Its backdrop is a fighter's illustration, drawn from your ROMs.
+Press **Tab** or **Esc** on the keyboard, or **Back + Start** on a controller (or its coin + Start buttons).
+The game pauses while the menu is open. Its backdrop is a fighter's illustration, drawn from your ROMs.
 
 | | Controller | Keyboard |
 |---|---|---|
 | Move | D-pad or stick | Arrow keys |
-| Choose / change | A | Enter |
-| Back | B | Esc |
-| Switch pages | LB / RB | Q / E |
+| Choose / change | A (an unlisted pad: button 1) | Enter |
+| Back | B (an unlisted pad: button 2) | Esc |
+| Switch pages | LB / RB (an unlisted pad: 5 / 6) | Q / E |
 | Close | Start | Tab |
 
 | Page | What's there |
@@ -207,7 +222,7 @@ is open. Its backdrop is a fighter's illustration, drawn from your ROMs.
 | **Display** | Window / borderless / exclusive full screen, window size, monitor, picture shape (4:3, stretch, whole-number scale, widescreen), enhanced or original graphics, quality, screen filter (sharp, smooth, scanlines, CRT, CRT curved), frame pacing, graphics card, frame-rate counter |
 | **Widescreen** | Health bars, and how each kind of full-screen picture is shown in widescreen (see [above](#widescreen)) |
 | **Audio** | Volume, mute |
-| **Controls** | Controller schemes, keys and buttons for each player, sticks, dead zone, restore defaults |
+| **Controls** | Swap controllers, controller schemes, keys and buttons for each player, sticks, dead zone, restore defaults |
 | **Game** | Free play; language / region (Japan, USA, World or Korea; applies after a restart) |
 | **Rules** | The arcade operator's settings (below) |
 | **Online** | Experimental. Host a game, join one by address, input delay, this PC's address, leave |

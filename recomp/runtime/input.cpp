@@ -167,7 +167,8 @@ void input_print_help(void) {
     fprintf(stderr,
         "[input] Player 1: arrows + Z X C V, start 1, coin 5 | Player 2: R F D G + A S Q W, start 2, coin 6\n"
         "[input] Service 9, Test F2, Tab / Esc menu | Gamepads: stick or d-pad, X Y A B = A B C D, Start, Back = coin,\n"
-        "[input] Back + Start menu (defaults; remap in the menu's Controls page or controls.ini)\n");
+        "[input] Back + Start menu; pads not in SDL's list: buttons 1-4 = A B C D, 10 Start, 9 coin, 9 + 10 menu\n"
+        "[input] (defaults; remap in the menu's Controls page or controls.ini)\n");
 }
 
 // Save state (savestate.h): the control latches the I/O board reads, and coins still being counted.
