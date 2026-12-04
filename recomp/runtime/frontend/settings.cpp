@@ -24,6 +24,7 @@ void settings_defaults(Settings* s) {
     s->bg_sound = 1;               // as before: the sound carries on behind other windows
     s->bg_pause = 0;               // off: the owner does not want the game stopping by itself (System page to turn on)
     s->region = REGION_USA;        // English by default; Japanese stays selectable
+    s->menu_style = 2;             // Tabs: the owner's choice (2026-12-04)
     s->save_slot = 1;
     s->online_delay = 2;
     s->online_port = 7600;
@@ -68,7 +69,8 @@ static const struct { const char* key; size_t ofs; int lo, hi; } k_fields[] = {
     {"sound_in_background", offsetof(Settings, bg_sound), 0, 1},
     {"pause_in_background", offsetof(Settings, bg_pause), 0, 1},
     {"region", offsetof(Settings, region), 0, REGION_COUNT - 1},
-    {"menu_style", offsetof(Settings, menu_style), 0, 1},
+    // (renamed from "menu_style" when Tabs became the default: an old install's saved Two steps is passed over once)
+    {"pause_menu_style", offsetof(Settings, menu_style), 0, 2},
     {"menu_mouse", offsetof(Settings, menu_mouse), 0, 1},
     {"save_slot", offsetof(Settings, save_slot), 1, 8},
     {"online_delay", offsetof(Settings, online_delay), 0, 6},

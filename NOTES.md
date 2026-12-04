@@ -972,3 +972,22 @@ Asked for by the owner (relayed by the ReFury session).
   help says how to turn it on. `--menu-test "display@Row"` picks the row's tab.
 - **Save states page:** X / F5 on a filled slot saves over it straight away (no second press). Delete
   still needs two presses.
+
+## Tabs menu style, the default (2026-12-04, for 0.1.4)
+
+Asked for by the owner (relayed by the ReFury session), from ReFury's `D:\Recomp Shared\tabs_menu\refury_tabs.diff`.
+
+- **Menu style: Tabs** (`menu_style` 2, `tabs_style()`). It works as Quick. `draw_tab_band()` draws a band across the top
+  with the title (一時停止 when the PC has the font), the game's name and the 8 sections as tabs (gliding bar,
+  LB / RB or Q / E at the ends, HIT_TAB clicks). There's no strip; the panel is lower, without its title, and the fighter art is faded
+  inside the panel; the filter card on the left is up to 700 wide; the save cards sit higher. ReSho keeps its own
+  colours (ink band, vermilion edge, MENU_TINT art).
+- **The default.** `settings_defaults` sets `menu_style = 2`, and the ini key is now `pause_menu_style` (0-2), so an old
+  install's saved `menu_style = 0` is passed over once. Tests: `--set pause_menu_style=N`.
+- **Picture page in Tabs.** LB / RB always change the section, so the page's own tabs become a switch row:
+  `k_display[0]` ("Show", `CHOICEV(..., tabs_style)`), drawn as DISPLAY | WIDESCREEN halves with arrows at the ends
+  (HIT_PTAB per half). `pic_row_tab()` returns -1 for it, so it shows on both sides, and `set_pic_tab()` keeps the
+  row on it. A widescreen row's preview goes on the big left card (16:9, not slanted, captioned "Row: Choice"),
+  not under the rows; the help line says "on the left". Two steps and Quick are as in 0.1.3.
+- Checked: fresh settings and an old `menu_style = 0` settings.ini both open in Tabs. Clicking a band tab and the
+  switch halves works.

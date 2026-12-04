@@ -188,7 +188,7 @@ the arcade's 4:3 until you turn widescreen on. The same moment both ways:
 </div>
 
 The game's full-screen artwork was drawn for a 4:3 screen, so ReSho 64 places each kind for widescreen in its
-own way. The menu's **Picture** page has a **Widescreen** tab (LB / RB, or Q / E) with a row for each, with a picture of how each choice looks:
+own way. The menu's **Picture** page has a **Display | Widescreen** switch at the top (left / right, or click it). On the Widescreen side there's a row for each, and a picture of how each choice looks:
 
 | Choice | What it does |
 |---|---|
@@ -201,32 +201,41 @@ own way. The menu's **Picture** page has a **Widescreen** tab (LB / RB, or Q / E
 **Health bars** can sit where the arcade put them, or move out to the screen edges.
 
 <div align="center">
-<img src="docs/images/menu_widescreen.png" alt="The Picture page's Widescreen tab, with a row's preview picture" width="820">
+<img src="docs/images/menu_widescreen.png" alt="The Picture page on its Widescreen side, with a row's preview picture on the left" width="820">
 </div>
 
 ## The menu
 
 Press **Tab** or **Esc** on the keyboard, or **Back + Start** on a controller (or its coin + Start buttons).
-The game pauses while the menu is open. The sections run down a slanted ink-black strip on the left, with a
-faint fighter's illustration in it, drawn from your ROMs; the chosen section's settings are on the right.
-
-The menu works in two steps. First you **choose a section**: up and down move along the list, and the page on
-the right shows that section's settings, dimmed. Press **A** (Enter) to **go in**: the list steps back, the page
-lights up, and up / down / left / right now change the settings. **B** (Esc) takes you back to the list, and B
-on the list goes back to the game.
+The game pauses while the menu is open. The sections are tabs in a band across the top: **LB / RB** (Q / E)
+move from tab to tab, and the chosen section's settings are on the right, with a faint fighter's illustration
+behind them, drawn from your ROMs. Up / down choose a setting and left / right (or A) change it, straight away.
+**B** (Esc) goes back to the game.
 
 <div align="center">
-<img src="docs/images/menu_list.png" alt="Choosing a section: the Picture page shown dimmed" width="400"> <img src="docs/images/menu_picture.png" alt="Inside the Picture page" width="400">
+<img src="docs/images/menu_picture.png" alt="The menu: the sections as tabs across the top, the Picture page" width="820">
 </div>
 
 | | Controller | Keyboard | Mouse (turn on System › Menu mouse) |
 |---|---|---|---|
-| Move | D-pad or stick | Arrow keys | Point, or the wheel |
-| Go in / choose / change | A (an unlisted pad: button 1) | Enter | Left click (on a value's arrows to change it) |
-| Back (on the list: back to the game) | B (an unlisted pad: button 2) | Esc | Right click |
-| Jump to the section before / after (a shortcut); inside **Picture**: its Display / Widescreen tabs | LB / RB (an unlisted pad: 5 / 6) | Q / E | Click the section or tab |
+| Next / previous tab (section) | LB / RB (an unlisted pad: 5 / 6) | Q / E | Click the tab |
+| Choose a setting | D-pad or stick, up / down | Up / down | Point, or the wheel |
+| Change it | Left / right, or A (an unlisted pad: button 1) | Left / right, or Enter | Left click (on a value's arrows to change it) |
+| Back to the game | B (an unlisted pad: button 2) or Start | Esc or Tab | Right click |
 | **Peek**: hold to see the game full size | Y | P | Middle button |
-| Close the menu, from anywhere | Start | Tab | |
+
+On the **Picture** page the top row is a **Display | Widescreen** switch: left / right flip it, down goes into its
+settings and up comes back to it. While a widescreen setting or the screen filter is chosen, a big preview
+picture shows on the left.
+
+Prefer the menu the way it was in 0.1.2 and 0.1.3? **System › Menu style** also has **Two steps** (the sections
+in a slanted strip down the left: choose one, A to go in, B to come back) and **Quick** (the same strip, with
+LB / RB changing the section and the settings working straight away). In those, LB / RB inside the Picture page
+switch its Display / Widescreen tabs.
+
+<div align="center">
+<img src="docs/images/menu_twosteps.png" alt="The Two steps menu style: the sections down the left" width="400">
+</div>
 
 The bar along the bottom always shows what the buttons do at that moment:
 
@@ -247,10 +256,10 @@ screen filter. (Not on the Save states page, where Y deletes.)
 |---|---|
 | **Resume** | Back to the fight. While it's chosen, the page slides away so you can see the game. |
 | **Save states** | Eight slots, each with a picture of its moment ([below](#save-states)) |
-| **Picture** | Two tabs, switched with LB / RB (Q / E). **Display:** window / borderless / exclusive full screen, window size, monitor, picture shape (4:3, stretch, whole-number scale, widescreen), enhanced or original graphics, quality (Auto, Low, or a fixed sharpness), screen filter (sharp, smooth, scanlines, CRT, CRT curved: a card beside the page shows it on the paused game), frame pacing, graphics card (changes straight away), frame-rate counter. **Widescreen:** health bars, and how each kind of full-screen picture is shown, each with a preview picture (see [above](#widescreen)) |
+| **Picture** | A **Display \| Widescreen** switch at the top (in Two steps and Quick: two tabs, switched with LB / RB). **Display:** window / borderless / exclusive full screen, window size, monitor, picture shape (4:3, stretch, whole-number scale, widescreen), enhanced or original graphics, quality (Auto, Low, or a fixed sharpness), screen filter (sharp, smooth, scanlines, CRT, CRT curved: a card beside the page shows it on the paused game), frame pacing, graphics card (changes straight away), frame-rate counter. **Widescreen:** health bars, and how each kind of full-screen picture is shown, each with a preview picture (see [above](#widescreen)) |
 | **Sound** | Volume, mute, **Sound in the background** (on: the sound carries on while another window is in front), **Sound output** (Automatic, or one of your PC's speakers or headphones by name; changes straight away) |
 | **Controls** | Swap controllers, controller schemes, keys and buttons for each player, sticks, dead zone, the save state keys and buttons, restore defaults |
-| **System** | Free play; language / region (Japan, USA, World or Korea; applies after a restart); the arcade operator's settings ([below](#arcade-settings)); the arcade's operator menu; **Pause in the background** (off unless you turn it on: the game stands still while another window is in front); **Menu style** (Two steps, or Quick: LB / RB change the section and the settings work straight away, the old way); **Menu mouse** (off unless you turn it on: point and click in the menu, right click goes back, the wheel scrolls) |
+| **System** | Free play; language / region (Japan, USA, World or Korea; applies after a restart); the arcade operator's settings ([below](#arcade-settings)); the arcade's operator menu; **Pause in the background** (off unless you turn it on: the game stands still while another window is in front); **Menu style** (Tabs, the default; Two steps: the sections down the left, A to go in, B to come back; Quick: the same, with LB / RB changing the section and the settings working straight away); **Menu mouse** (off unless you turn it on: point and click in the menu, right click goes back, the wheel scrolls) |
 | **Online** | Experimental. Host a game, join one by address, input delay, this PC's address, leave |
 | **Quit** | A small box: **Back to the game** (chosen first, so a stray press does nothing), **Restart game**, **Quit to desktop** |
 
