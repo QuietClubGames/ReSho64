@@ -333,6 +333,22 @@ static const Item k_display[] = {
     CHOICE("Everything else", "Other flashes, glows and wipes. Your own pictures in widescreen_art are always used first." W2D_HOW, get_wide_2d, set_wide_2d, k_wide2d, widescreen_on),
     CHOICE("Sides outside fights", "The title, select and versus screens stay 4:3: black sides, or a dark blurred copy of the picture.", get_wide_sides, set_wide_sides, k_sides, widescreen_on),
 };
+// The PICTURE page's two tabs (0.1.3, the owner's wish: the widescreen rows got lost under the display ones):
+// Display (the rows before "Health bars") and Widescreen. LB / RB (Q / E) switch them inside the page.
+static int g_pic_tab;                       // 0 Display, 1 Widescreen
+static int pic_wide_first(void) {
+    static int f = -1;
+    if (f < 0) {
+        f = (int)NCH(k_display);
+        for (int i = 0; i < (int)NCH(k_display); i++)
+            if (!strcmp(k_display[i].label, "Health bars")) { f = i; break; }
+    }
+    return f;
+}
+static int pic_row_tab(const Item* it) {   // -1: not a PICTURE row
+    if (it < k_display || it >= k_display + NCH(k_display)) return -1;
+    return (int)(it - k_display) >= pic_wide_first() ? 1 : 0;
+}
 static const Item k_audio[] = {
     SLIDER("Volume", "Music, voices and effects (the arcade board mixes them together).", get_volume, set_volume, 0, 100, 5),
     TOGGLE("Mute", "Silence all sound.", get_mute, set_mute),
@@ -410,7 +426,7 @@ struct Section { const char* name; const Item* items; int n; const char* icon; c
 static const Section k_sections[] = {
     {"RESUME", nullptr, 0, "\xE2\x96\xB6", "Back to the fight."},
     {"SAVE STATES", nullptr, 0, "\xE2\x97\xA7", "Eight slots, each with a picture of its moment."},   // a grid (draw_saves, saves_key)
-    {"PICTURE", k_display, NCH(k_display), "\xE2\x96\xA3", "Display, widescreen and graphics, together on one page."},
+    {"PICTURE", k_display, NCH(k_display), "\xE2\x96\xA3", "The display and graphics, and the widescreen choices on their own tab (LB / RB)."},
     {"SOUND", k_audio, NCH(k_audio), "\xE2\x99\xAA", "Music, voices and effects."},
     {"CONTROLS", k_controls, NCH(k_controls), "\xE2\x9C\x9A", "Keys and controller buttons, for each player and for save states."},
     {"SYSTEM", k_system, NCH(k_system), "\xE2\x98\x85", "The arcade's settings and fight rules, its operator menu, and how this menu works."},
@@ -463,7 +479,7 @@ static int inside(void) { return !two_step() || g_focus; }
 // HIT_TAB: a section on the left; HIT_HINT: a hint in the bar along the bottom (index: the menu key it stands
 // for); HIT_SLOT: a card on the SAVE STATES page; HIT_ROW / LEFT / RIGHT / SLIDER: a row on a page, its arrows,
 // its slider; HIT_QUIT: a choice in the Quit box.
-enum { HIT_TAB = 1, HIT_HINT, HIT_SLOT, HIT_QUIT, HIT_ROW, HIT_LEFT, HIT_RIGHT, HIT_SLIDER };
+enum { HIT_TAB = 1, HIT_HINT, HIT_SLOT, HIT_QUIT, HIT_PTAB, HIT_ROW, HIT_LEFT, HIT_RIGHT, HIT_SLIDER };
 struct Hit { float x, y, w, h; int kind, index; };
 static Hit g_hits[96];
 static int g_nhits;
@@ -504,7 +520,11 @@ static char g_dlg_title[64], g_dlg_body[640], g_dlg_key[16], g_dlg_label[64], g_
 
 void ui_init(const UiHost* host) { H = host; }
 
-static int item_visible(const Item* it) { return !it->visible || it->visible(); }
+static int item_visible(const Item* it) {
+    const int t = pic_row_tab(it);
+    if (t >= 0) return t == g_pic_tab;
+    return !it->visible || it->visible();
+}
 static int item_enabled(const Item* it) {
     return item_visible(it) && it->type != IT_INFO && (!it->enabled || it->enabled());
 }
@@ -520,6 +540,15 @@ static void select_valid(int dir) {
         r += dir ? dir : 1;
     }
     g_row[g_sect] = r < 0 ? 0 : r >= s->n ? s->n - 1 : r;
+}
+
+static void set_pic_tab(int t) {
+    if (t == g_pic_tab) return;
+    g_pic_tab = t;
+    g_row[UI_PAGE_PICTURE] = t ? pic_wide_first() : 0;
+    g_top[UI_PAGE_PICTURE] = 0;
+    if (g_sect == UI_PAGE_PICTURE) select_valid(1);
+    g_flash = 1;
 }
 
 int ui_text_editing(void) { return g_open && g_edit != nullptr; }
@@ -567,7 +596,10 @@ void ui_menu_set_focus(int in) { g_focus = in && has_page(g_sect); g_fx = (float
 void ui_menu_test_row(const char* label) {
     const Section* s = &k_sections[g_sect];
     for (int r = 0; r < s->n; r++)
-        if (!strcmp(s->items[r].label, label)) g_row[g_sect] = r;
+        if (!strcmp(s->items[r].label, label)) {
+            if (pic_row_tab(&s->items[r]) >= 0) g_pic_tab = pic_row_tab(&s->items[r]);
+            g_row[g_sect] = r;
+        }
 }
 // Peek: while Y (P on the keyboard, the middle mouse button with Menu mouse) is held, the menu fades away and the
 // paused game shows full size with the settings as they are now; letting go brings the menu back as it was.
@@ -624,7 +656,7 @@ void ui_slot_popup(int cell, const char* title, const char* line) {
 }
 
 // The SAVES page: A / Enter loads the chosen slot and goes back to the game, X / F5 saves the moment the menu was
-// opened into it (a filled slot asks for a second press), Y / Delete deletes (also with a second press). The slot
+// opened into it (a filled slot too, at once: the owner's choice, 0.1.3), Y / Delete deletes (with a second press). The slot
 // used last here becomes the quick slot.
 static void saves_key(int key) {
     const int n = g_slot_cur + 1, armed = g_slot_armed;
@@ -644,7 +676,6 @@ static void saves_key(int key) {
         break;
     case UI_X:
         if (!allowed) break;
-        if (st != 0 && armed != 'X') { g_slot_armed = 'X'; break; }
         g_slot_armed = 0;
         H->slot_select(n);
         H->slot_save(n);
@@ -717,8 +748,15 @@ void ui_key(int key, int device) {
     case UI_DOWN: g_row[g_sect]++; select_valid(1); break;
     case UI_LEFT: if (it->type == IT_CHOICE || it->type == IT_SLIDER) change(it, -1); break;
     case UI_RIGHT: if (it->type != IT_ACTION && it->type != IT_BINDING) change(it, 1); break;
-    case UI_PREV_TAB: go_section(g_sect - 1); break;
-    case UI_NEXT_TAB: go_section(g_sect + 1); break;
+    // (PICTURE: LB / RB switch its tabs; in the quick menu, past the last tab they go on to the next section)
+    case UI_PREV_TAB:
+        if (g_sect == UI_PAGE_PICTURE && g_pic_tab == 1) set_pic_tab(0);
+        else if (g_sect != UI_PAGE_PICTURE || !two_step()) go_section(g_sect - 1);
+        break;
+    case UI_NEXT_TAB:
+        if (g_sect == UI_PAGE_PICTURE && g_pic_tab == 0) set_pic_tab(1);
+        else if (g_sect != UI_PAGE_PICTURE || !two_step()) go_section(g_sect + 1);
+        break;
     case UI_OK:
         if (it->type == IT_ACTION) it->action();
         else if (it->type == IT_BINDING) { g_cap_item = it; H->start_capture(bind_action(it)); }
@@ -778,6 +816,7 @@ void ui_mouse(int event, float x, float y) {
         else ui_key(UI_OK, UI_DEV_KEYBOARD);       // a second click on the chosen card loads it
         break;
     case HIT_HINT: ui_key(h->index, UI_DEV_KEYBOARD); break;
+    case HIT_PTAB: if (!inside()) enter_section(); set_pic_tab(h->index); break;   // a PICTURE tab
     case HIT_ROW: if (item_enabled(&s->items[h->index])) ui_key(UI_OK, UI_DEV_KEYBOARD); break;
     case HIT_LEFT: ui_key(UI_LEFT, UI_DEV_KEYBOARD); break;
     case HIT_RIGHT: ui_key(UI_RIGHT, UI_DEV_KEYBOARD); break;
@@ -962,8 +1001,7 @@ static void draw_saves(float px, float py, float W, float Hh, float a) {
     uip_rect(px + 40, fy, W - 80, 1, 0, fade(COL_LINE, a), fade(COL_LINE, a), 0, 0, 0);
     char help[320];
     const int n = g_slot_cur + 1;
-    if (g_slot_armed == 'X') snprintf(help, sizeof help, "Press %s again to replace the save in slot %d.", g_device == UI_DEV_PAD ? "X" : "F5", n);
-    else if (g_slot_armed == 'Y') snprintf(help, sizeof help, "Press %s again to delete the save in slot %d.", g_device == UI_DEV_PAD ? "Y" : "Delete", n);
+    if (g_slot_armed == 'Y') snprintf(help, sizeof help, "Press %s again to delete the save in slot %d.", g_device == UI_DEV_PAD ? "Y" : "Delete", n);
     else if (!allowed) snprintf(help, sizeof help, "Save states would make the two players' games different, so they are off in online play.");
     else {
         const int pad = g_device == UI_DEV_PAD;
@@ -1044,8 +1082,9 @@ static void draw_hints(float vw, float vh, float a) {
     hx += w + 8;
     w = pad ? button_glyph(hx, hy, "RB", a, 0) : key_glyph(hx, hy, "E", a);
     add_hit(hx - 6, hy - 24, w + 12, 48, HIT_HINT, UI_NEXT_TAB);
-    uip_text(hx + w + 10, vcenter(hy - 16, 32, UI_FONT_SMALL), UI_FONT_SMALL, fade(COL_TEXT_DIM, a), "Section");
-    hx += w + 10 + uip_text_w(UI_FONT_SMALL, "Section") + 34;
+    const char* lbrb = g_sect != UI_PAGE_PICTURE ? "Section" : two_step() ? "Display / Widescreen" : "Tab, section";
+    uip_text(hx + w + 10, vcenter(hy - 16, 32, UI_FONT_SMALL), UI_FONT_SMALL, fade(COL_TEXT_DIM, a), lbrb);
+    hx += w + 10 + uip_text_w(UI_FONT_SMALL, lbrb) + 34;
     hx += hint(hx, hy, "MENU", "Tab", "Resume", a, UI_CLOSE);
     if (peek_allowed()) hint(hx, hy, "Y", "P", "Peek", a);
 }
@@ -1183,6 +1222,26 @@ static void draw_menu(float vw, float vh) {
     if (pv <= 0.01f || !has_page(g_sect)) return;
     a = pa;
     if (g_sect == SECT_SAVES) { draw_saves(px, py, W, Hh, a); return; }
+    if (g_sect == UI_PAGE_PICTURE) {   // its two tabs, top right, with LB / RB (Q / E) beside them
+        static const char* const names[2] = {"DISPLAY", "WIDESCREEN"};
+        const bool pad = g_device == UI_DEV_PAD;
+        const float th = 46, ty = py + 34, cy = ty + th / 2;
+        float tw[2], total = 0;
+        for (int i = 0; i < 2; i++) { tw[i] = uip_text_w(UI_FONT_SMALL, names[i]) + 44; total += tw[i]; }
+        const float gw = pad ? 40 : key_glyph_w("E");
+        float x = px + W - 70 - gw - 12 - total - 10 - gw;
+        x += (pad ? button_glyph(x, cy, "LB", a * lit, 0) : key_glyph(x, cy, "Q", a * lit)) + 12;
+        for (int i = 0; i < 2; i++) {
+            const bool on = i == g_pic_tab;
+            add_hit(x, ty, tw[i], th, HIT_PTAB, i);
+            if (on) uip_skew(x, ty, tw[i], th, th * 0.21f, fade(MENU_ACCENT, a), fade(MENU_ACCENT2, a), 0, 0, 0);
+            else uip_skew(x, ty, tw[i], th, th * 0.21f, fade(hovered(HIT_PTAB, i) ? 0xFFFFFF22u : 0xFFFFFF0Eu, a),
+                          fade(hovered(HIT_PTAB, i) ? 0xFFFFFF16u : 0xFFFFFF08u, a), 0, 0, 0);
+            text_c(x + tw[i] / 2, vcenter(ty, th, UI_FONT_SMALL), UI_FONT_SMALL, fade(on ? MENU_INK : COL_TEXT_DIM, a), names[i]);
+            x += tw[i] + (i == 0 ? 6 : 10);
+        }
+        if (pad) button_glyph(x, cy, "RB", a * lit, 0); else key_glyph(x, cy, "E", a * lit);
+    }
 
     // rows (as many as fit on the panel; a longer page scrolls to keep the chosen row in view)
     // (a widescreen row on the PICTURE page: its preview goes under the rows, which make room for it)
@@ -1377,7 +1436,10 @@ static void draw_menu(float vw, float vh) {
     // help line for the selected row
     const float fy = py + Hh - 112;
     uip_rect(px + 40, fy, W - 80, 1, 0, fade(COL_LINE, a), fade(COL_LINE, a), 0, 0, 0);
-    help_line(px, fy, W, g_edit ? "Type the address, then press Enter. Ctrl+V pastes. Esc cancels." : s->items[g_row[g_sect]].help, a * lit);
+    const char* help = g_edit ? "Type the address, then press Enter. Ctrl+V pastes. Esc cancels." : s->items[g_row[g_sect]].help;
+    if (!g_edit && g_sect == UI_PAGE_PICTURE && g_pic_tab == 1 && !widescreen_on())
+        help = "These work in widescreen: set Picture shape to Widescreen on the Display tab (it needs Enhanced graphics).";
+    help_line(px, fy, W, help, a * lit);
 
     g_sel_y = approach(g_sel_y, target_y, 1.0f / 60, 22);
 }

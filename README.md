@@ -174,7 +174,7 @@ Standard scheme.
 
 ## Widescreen
 
-Turn it on with **Display → Picture shape: Widescreen** (it needs Enhanced graphics). Fights then fill a 16:9
+Turn it on with **Picture → Display → Picture shape: Widescreen** (it needs Enhanced graphics). Fights then fill a 16:9
 screen: the game's own 3D arena simply carries on at the sides. The title, character select and other flat
 screens stay 4:3, with black sides or a dark blurred copy of the picture (your choice). The game starts in
 the arcade's 4:3 until you turn widescreen on. The same moment both ways:
@@ -188,7 +188,7 @@ the arcade's 4:3 until you turn widescreen on. The same moment both ways:
 </div>
 
 The game's full-screen artwork was drawn for a 4:3 screen, so ReSho 64 places each kind for widescreen in its
-own way. The menu's **Picture** page has a row for each, with a picture of how each choice looks:
+own way. The menu's **Picture** page has a **Widescreen** tab (LB / RB, or Q / E) with a row for each, with a picture of how each choice looks:
 
 | Choice | What it does |
 |---|---|
@@ -201,7 +201,7 @@ own way. The menu's **Picture** page has a row for each, with a picture of how e
 **Health bars** can sit where the arcade put them, or move out to the screen edges.
 
 <div align="center">
-<img src="docs/images/menu_widescreen.png" alt="The menu's Picture page on a widescreen row, with its preview picture" width="820">
+<img src="docs/images/menu_widescreen.png" alt="The Picture page's Widescreen tab, with a row's preview picture" width="820">
 </div>
 
 ## The menu
@@ -224,7 +224,7 @@ on the list goes back to the game.
 | Move | D-pad or stick | Arrow keys | Point, or the wheel |
 | Go in / choose / change | A (an unlisted pad: button 1) | Enter | Left click (on a value's arrows to change it) |
 | Back (on the list: back to the game) | B (an unlisted pad: button 2) | Esc | Right click |
-| Jump to the section before / after (a shortcut) | LB / RB (an unlisted pad: 5 / 6) | Q / E | Click the section |
+| Jump to the section before / after (a shortcut); inside **Picture**: its Display / Widescreen tabs | LB / RB (an unlisted pad: 5 / 6) | Q / E | Click the section or tab |
 | **Peek**: hold to see the game full size | Y | P | Middle button |
 | Close the menu, from anywhere | Start | Tab | |
 
@@ -247,7 +247,7 @@ screen filter. (Not on the Save states page, where Y deletes.)
 |---|---|
 | **Resume** | Back to the fight. While it's chosen, the page slides away so you can see the game. |
 | **Save states** | Eight slots, each with a picture of its moment ([below](#save-states)) |
-| **Picture** | Window / borderless / exclusive full screen, window size, monitor, picture shape (4:3, stretch, whole-number scale, widescreen), enhanced or original graphics, quality (Auto, Low, or a fixed sharpness), screen filter (sharp, smooth, scanlines, CRT, CRT curved: a card beside the page shows it on the paused game), frame pacing, graphics card (changes straight away), frame-rate counter; then the widescreen rows: health bars, and how each kind of full-screen picture is shown, each with a preview picture (see [above](#widescreen)) |
+| **Picture** | Two tabs, switched with LB / RB (Q / E). **Display:** window / borderless / exclusive full screen, window size, monitor, picture shape (4:3, stretch, whole-number scale, widescreen), enhanced or original graphics, quality (Auto, Low, or a fixed sharpness), screen filter (sharp, smooth, scanlines, CRT, CRT curved: a card beside the page shows it on the paused game), frame pacing, graphics card (changes straight away), frame-rate counter. **Widescreen:** health bars, and how each kind of full-screen picture is shown, each with a preview picture (see [above](#widescreen)) |
 | **Sound** | Volume, mute, **Sound in the background** (on: the sound carries on while another window is in front), **Sound output** (Automatic, or one of your PC's speakers or headphones by name; changes straight away) |
 | **Controls** | Swap controllers, controller schemes, keys and buttons for each player, sticks, dead zone, the save state keys and buttons, restore defaults |
 | **System** | Free play; language / region (Japan, USA, World or Korea; applies after a restart); the arcade operator's settings ([below](#arcade-settings)); the arcade's operator menu; **Pause in the background** (off unless you turn it on: the game stands still while another window is in front); **Menu style** (Two steps, or Quick: LB / RB change the section and the settings work straight away, the old way); **Menu mouse** (off unless you turn it on: point and click in the menu, right click goes back, the wheel scrolls) |
@@ -270,7 +270,7 @@ screen filter. (Not on the Save states page, where Y deletes.)
 
 Save the moment you're at and come back to it later, even after quitting. There are eight slots; the
 **Save states** page shows them with a picture and the time of each. On that page, A (Enter) loads the chosen
-slot, X (F5) saves into it, Y (Delete) empties it. While playing:
+slot, X (F5) saves into it straight away (replacing what was there), Y (Delete) empties it (press it twice). While playing:
 
 | | Controller | Keyboard |
 |---|---|---|

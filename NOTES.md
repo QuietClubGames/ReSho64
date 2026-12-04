@@ -958,3 +958,17 @@ one-press rebinding, 432-line picture). work_port\m2 has the merge; backups\pre_
   down to QUIT, the box, Back to the game (game carries on); mouse clicks QUIT then Back to the game.
   netplay_test --fast --sim "40,10,2" PASS. Not tried on a real controller or by hand with the mouse; Sound
   output not heard by ear.
+
+## Picture tabs, saving over a slot at once (2026-12-04, for 0.1.3)
+
+Asked for by the owner (relayed by the ReFury session).
+
+- **Picture page tabs.** `menu.cpp`: `g_pic_tab` (0 Display, 1 Widescreen); `pic_row_tab()` puts every row
+  from "Health bars" on (`pic_wide_first()`) on the Widescreen tab, and `item_visible()` hides rows of the
+  other tab. Inside the page PREV / NEXT (LB / RB, Q / E) call `set_pic_tab()`; in Two-step mode they never
+  leave the section, in Quick mode they go on to the next section past the last tab. On the section list
+  LB / RB still jump sections. The pills are drawn top right of the panel and are mouse hits (`HIT_PTAB`).
+  The hint bar label reads "Display / Widescreen" inside the page. With widescreen off the Widescreen tab's
+  help says how to turn it on. `--menu-test "display@Row"` picks the row's tab.
+- **Save states page:** X / F5 on a filled slot saves over it straight away (no second press). Delete
+  still needs two presses.
