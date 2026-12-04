@@ -188,7 +188,7 @@ the arcade's 4:3 until you turn widescreen on. The same moment both ways:
 </div>
 
 The game's full-screen artwork was drawn for a 4:3 screen, so ReSho 64 places each kind for widescreen in its
-own way. The **Widescreen** page of the menu has a row for each, with a picture of how each choice looks:
+own way. The menu's **Picture** page has a row for each, with a picture of how each choice looks:
 
 | Choice | What it does |
 |---|---|
@@ -201,32 +201,63 @@ own way. The **Widescreen** page of the menu has a row for each, with a picture 
 **Health bars** can sit where the arcade put them, or move out to the screen edges.
 
 <div align="center">
-<img src="docs/images/menu_widescreen.png" alt="The menu's Widescreen page, with its preview picture" width="820">
+<img src="docs/images/menu_widescreen.png" alt="The menu's Picture page on a widescreen row, with its preview picture" width="820">
 </div>
 
 ## The menu
 
 Press **Tab** or **Esc** on the keyboard, or **Back + Start** on a controller (or its coin + Start buttons).
-The game pauses while the menu is open. Its backdrop is a fighter's illustration, drawn from your ROMs.
+The game pauses while the menu is open. The sections run down a slanted ink-black strip on the left, with a
+faint fighter's illustration in it, drawn from your ROMs; the chosen section's settings are on the right.
 
-| | Controller | Keyboard |
-|---|---|---|
-| Move | D-pad or stick | Arrow keys |
-| Choose / change | A (an unlisted pad: button 1) | Enter |
-| Back | B (an unlisted pad: button 2) | Esc |
-| Switch pages | LB / RB (an unlisted pad: 5 / 6) | Q / E |
-| Close | Start | Tab |
+The menu works in two steps. First you **choose a section**: up and down move along the list, and the page on
+the right shows that section's settings, dimmed. Press **A** (Enter) to **go in**: the list steps back, the page
+lights up, and up / down / left / right now change the settings. **B** (Esc) takes you back to the list, and B
+on the list goes back to the game.
 
-| Page | What's there |
+<div align="center">
+<img src="docs/images/menu_list.png" alt="Choosing a section: the Picture page shown dimmed" width="400"> <img src="docs/images/menu_picture.png" alt="Inside the Picture page" width="400">
+</div>
+
+| | Controller | Keyboard | Mouse (turn on System › Menu mouse) |
+|---|---|---|---|
+| Move | D-pad or stick | Arrow keys | Point, or the wheel |
+| Go in / choose / change | A (an unlisted pad: button 1) | Enter | Left click (on a value's arrows to change it) |
+| Back (on the list: back to the game) | B (an unlisted pad: button 2) | Esc | Right click |
+| Jump to the section before / after (a shortcut) | LB / RB (an unlisted pad: 5 / 6) | Q / E | Click the section |
+| **Peek**: hold to see the game full size | Y | P | Middle button |
+| Close the menu, from anywhere | Start | Tab | |
+
+The bar along the bottom always shows what the buttons do at that moment:
+
+<div align="center">
+<img src="docs/images/hints_pad.png" alt="The button hints with a controller" width="820">
+<img src="docs/images/hints_keys.png" alt="The button hints with the keyboard" width="820">
+</div>
+
+**Peek.** Hold **Y** (or **P**) and the menu fades away, so you see the paused game full size with your settings as
+they are now. Let go and the menu comes back just as it was. It's the easy way to check a widescreen choice or a
+screen filter. (Not on the Save states page, where Y deletes.)
+
+<div align="center">
+<img src="docs/images/menu_filter.png" alt="The Screen filter row with its preview card" width="400"> <img src="docs/images/menu_peek.png" alt="Peek: the menu faded away, the game full size" width="400">
+</div>
+
+| Section | What's there |
 |---|---|
-| **Display** | Window / borderless / exclusive full screen, window size, monitor, picture shape (4:3, stretch, whole-number scale, widescreen), enhanced or original graphics, quality, screen filter (sharp, smooth, scanlines, CRT, CRT curved), frame pacing, graphics card, frame-rate counter |
-| **Widescreen** | Health bars, and how each kind of full-screen picture is shown in widescreen (see [above](#widescreen)) |
-| **Audio** | Volume, mute |
-| **Controls** | Swap controllers, controller schemes, keys and buttons for each player, sticks, dead zone, restore defaults |
-| **Game** | Free play; language / region (Japan, USA, World or Korea; applies after a restart) |
-| **Rules** | The arcade operator's settings (below) |
+| **Resume** | Back to the fight. While it's chosen, the page slides away so you can see the game. |
+| **Save states** | Eight slots, each with a picture of its moment ([below](#save-states)) |
+| **Picture** | Window / borderless / exclusive full screen, window size, monitor, picture shape (4:3, stretch, whole-number scale, widescreen), enhanced or original graphics, quality (Auto, Low, or a fixed sharpness), screen filter (sharp, smooth, scanlines, CRT, CRT curved: a card beside the page shows it on the paused game), frame pacing, graphics card (changes straight away), frame-rate counter; then the widescreen rows: health bars, and how each kind of full-screen picture is shown, each with a preview picture (see [above](#widescreen)) |
+| **Sound** | Volume, mute, **Sound in the background** (on: the sound carries on while another window is in front), **Sound output** (Automatic, or one of your PC's speakers or headphones by name; changes straight away) |
+| **Controls** | Swap controllers, controller schemes, keys and buttons for each player, sticks, dead zone, the save state keys and buttons, restore defaults |
+| **System** | Free play; language / region (Japan, USA, World or Korea; applies after a restart); the arcade operator's settings ([below](#arcade-settings)); the arcade's operator menu; **Pause in the background** (off unless you turn it on: the game stands still while another window is in front); **Menu style** (Two steps, or Quick: LB / RB change the section and the settings work straight away, the old way); **Menu mouse** (off unless you turn it on: point and click in the menu, right click goes back, the wheel scrolls) |
 | **Online** | Experimental. Host a game, join one by address, input delay, this PC's address, leave |
-| **System** | Resume, the arcade's operator menu, restart, quit |
+| **Quit** | A small box: **Back to the game** (chosen first, so a stray press does nothing), **Restart game**, **Quit to desktop** |
+
+<div align="center">
+<img src="docs/images/menu_sound.png" alt="The Sound page" width="400"> <img src="docs/images/menu_system.png" alt="The System page" width="400">
+<img src="docs/images/menu_quit.png" alt="The Quit box" width="400"> <img src="docs/images/menu_saves.png" alt="The Save states page" width="400">
+</div>
 
 | Key | Does |
 |---|---|
@@ -235,16 +266,31 @@ The game pauses while the menu is open. Its backdrop is a fighter's illustration
 | F2 | The arcade's Test button (operator menu) |
 | 9 | The arcade's Service button |
 
-<div align="center">
-<img src="docs/images/menu_display.png" alt="The menu's Display page" width="600">
-</div>
+### Save states
+
+Save the moment you're at and come back to it later, even after quitting. There are eight slots; the
+**Save states** page shows them with a picture and the time of each. On that page, A (Enter) loads the chosen
+slot, X (F5) saves into it, Y (Delete) empties it. While playing:
+
+| | Controller | Keyboard |
+|---|---|---|
+| Quick save (into the selected slot) | Back + RB | F5 |
+| Quick load | Back + LB | F8 |
+| Select the slot before / after | Back + D-pad left / right | F6 / F7 |
+| Undo the last load (press again to redo it) | Back + LT | F4 |
+| The Save states page | Back + Y | F1 |
+
+All of these can be changed in **Controls**, **Show: Save states**, including which button you hold (Back,
+Start, or a stick click). Back on its own still puts a coin in, when you let go of it. Save states are off
+while playing online. They're kept in the `saves` folder; a new version of ReSho 64 can't load the old
+version's save states (the slot says so).
 
 ## Arcade settings
 
 <img src="docs/images/title.png" alt="The title screen" width="400" align="right">
 
 The arcade machine had an operator's menu for the owner of the cabinet. ReSho 64 puts its settings on the
-pause menu's **Rules** page and keeps them in the arcade's own save memory, so they agree with the original
+pause menu's **System** page and keeps them in the arcade's own save memory, so they agree with the original
 menu (still there: System page, or F2). They apply from the next game.
 
 - **Difficulty**: Easy, Normal, Hard, Hardest.
@@ -301,7 +347,7 @@ game, your controls to the other player.
 | `settings.ini` | The pause menu's settings |
 | `controls.ini` | Keys, controller buttons and schemes. It can be edited by hand; the comments at its top explain it |
 | `nvram.bin` | The arcade's own save memory: operator settings and records |
-| `previews\` | The Widescreen page's preview pictures, made by Setup from your ROMs |
+| `previews\` | The Picture page's widescreen preview pictures, made by Setup from your ROMs |
 | `sams64.log` | What happened in the last run. `sams64.old.log` is the run before |
 | `setup.log` | What Setup did |
 
@@ -326,14 +372,27 @@ update your graphics driver, and please report it with `sams64.log`.
 <details>
 <summary><b>Widescreen doesn't do anything.</b></summary>
 
-Widescreen needs **Graphics: Enhanced** (Display page), and only fights are widened: the title, select
+Widescreen needs **Graphics: Enhanced** (Picture page), and only fights are widened: the title, select
 screens and other flat screens stay 4:3 on purpose.
 </details>
 
 <details>
 <summary><b>The game runs slowly.</b></summary>
 
-Set **Quality** to Auto or Performance (Display page).
+Set **Quality** to Auto (Picture page): it starts sharp and steps down by itself if your graphics card can't
+keep full speed. On a handheld PC or an older laptop, choose **Low**: the arcade's own resolution with no edge
+smoothing. Original graphics (F9) is lighter still. If it is still slow, please report it with `sams64.log`:
+every 10 seconds it notes the speed and how long the processor and the graphics card took for each frame.
+</details>
+
+<details>
+<summary><b>Steam Deck and Linux.</b></summary>
+
+ReSho 64 is made for Windows, but runs through Steam's Proton. Add `Setup.exe` to Steam as a non-Steam game,
+force a Proton version in its Compatibility settings and install; then do the same for `ReSho64.exe` in the
+install folder. On the Deck, set **Quality** to Low (or keep Auto), use borderless full screen, and on the OLED
+model set the screen to 60 Hz in the Performance menu so the game's 59.43 frames a second show evenly. Not
+tested on a Deck by us: reports and logs welcome.
 </details>
 
 <details>

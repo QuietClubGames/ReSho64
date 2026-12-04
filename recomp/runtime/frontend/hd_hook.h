@@ -22,11 +22,14 @@ ID3D11DeviceContext* fe_d3d_context();  // nullptr when Direct3D 11 isn't in use
 
 using HdDrawFn = bool (*)(ID3D11RenderTargetView* target, int x, int y, int w, int h);
 void fe_set_hd_draw(HdDrawFn fn);       // nullptr removes it
+// For the performance lines in the log: the size and anti-aliasing of the frame just drawn, and how long the
+// graphics card took for an earlier frame in ms (measured a few frames late; negative when not known).
+void fe_perf_note_hd(int w, int h, int samples, float gpu_ms);
 
-// Settings the renderer needs (menu: Display page; saved in settings.ini).
+// Settings the renderer needs (menu: PICTURE section; saved in settings.ini).
 bool fe_setting_enhanced();             // Graphics: Enhanced (true) / Original arcade (false)
-int  fe_setting_quality();              // 0 Auto, 1 Performance, 2 Balanced, 3 High, 4 Ultra, 5 Extreme
-int  fe_setting_quality_scale();        // render scale for that preset: 0 (Auto), 2, 3, 4, 6, 8
+int  fe_setting_quality();              // 0 Auto, 1 Performance, 2 Balanced, 3 High, 4 Ultra, 5 Extreme, 6 Low
+int  fe_setting_quality_scale();        // render scale for that preset: 0 (Auto), 1 (Low), 2, 3, 4, 6, 8
 int  fe_setting_filter();               // 0 Sharp, 1 Smooth, 2 Scanlines (scanlines are drawn on top for you)
 bool fe_setting_hud_edges();           // widescreen: health bars and boxes at the screen edges
 int fe_setting_wide_2d();              // widescreen: full-screen 2D pictures 0 = 4:3, 1 = stretched, 2 = edges stretched

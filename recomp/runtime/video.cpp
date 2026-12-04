@@ -1427,6 +1427,11 @@ void save_bmp(const std::string& path) {
 
 } // namespace
 
+// Whether this frame's 512x448 picture has its 3D: drawn by the old (software) way only when the high-resolution
+// renderer isn't drawing the picture (video3d_set_software, decided at the end of video_frame for the next frame).
+static bool g_picture_has_3d = true;
+bool video_picture_has_3d(void) { return g_picture_has_3d; }
+
 uint16_t g_color_buffer_3d[512 * 512];
 const uint32_t* video_framebuffer() { return g_bitmap; }
 
@@ -1714,7 +1719,10 @@ extern "C" void video_frame(void) {
     // The high-resolution renderer needs the picture split around the 3D layer, plus this
     // frame's 3D triangles (taken before the vblank clear below). Rendering only: game state
     // and the 512x448 picture are unchanged either way.
-    const bool hd = !g_video_cfg.headless && fe_setting_enhanced();
+    // (Also when this frame's 3D wasn't drawn the old way, because Enhanced drew the last one: just after Enhanced
+    // was switched off, the high-resolution renderer still draws this frame, so it isn't shown without its 3D.)
+    g_picture_has_3d = video3d_software();
+    const bool hd = !g_video_cfg.headless && (fe_setting_enhanced() || !g_picture_has_3d);
     log_video_state();
     dump_sprites();
     {
@@ -1734,6 +1742,10 @@ extern "C" void video_frame(void) {
         }
     }
     if (hd) video3d_hd_snapshot();
+    // The next frame's 3D is drawn the old way only if the high-resolution renderer won't draw the picture:
+    // Original graphics, a test run without a window, a run saving frames (--dump-dir), or that renderer just
+    // failed. (Slow Enhanced mode, 2026-12-04: NOTES.md.)
+    video3d_set_software(g_video_cfg.headless || g_video_cfg.dump_dir || !fe_setting_enhanced() || !hd3d_drew_last_frame());
     // MAME screen_vblank: at the start of vblank, clear the 3D buffers if tcram 0x50 bit 16 is set.
     if ((m_tcram[0x50 / 4] >> 16) & 1) video3d_clear();
 

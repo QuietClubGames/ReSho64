@@ -7,21 +7,24 @@
 struct FeOptions {
     bool headless = false;
     bool throttle = true;              // pace to the arcade's 59.43 Hz (or vsync); false = as fast as possible
-    int scale = 0;                     // --scale N: window N x 448 lines tall for this run (0 = settings.ini)
+    int scale = 0;                     // --scale N: window N x PICTURE_H lines tall for this run (0 = settings.ini)
     const char* menu_test = nullptr;   // --menu-test PAGE: open the menu on that page, save a screenshot, quit
     uint32_t menu_test_at = 600;       // ...at this frame
     const char* menu_shot = nullptr;   // ...to this .bmp (default menu_test_<page>.bmp)
     bool no_save = false;              // don't write settings.ini / controls.ini (tests)
     uint32_t shot_every = 0;           // --shot-every N: save the window picture every N frames (tests)...
+    bool hidden_window = false;        // --hidden-window: the window is made but never shown, always windowed (tests)
+    const char* shot_frames = nullptr; // --shot-frames N,N-M,...: ...and on these frames (ranges allowed)
     const char* shot_dir = nullptr;    // --shot-dir DIR: ...as DIR/shot_NNNNN.bmp
     const char* test_keys = nullptr;   // --test-keys "N:key,...": simulated key presses at displayed frame N
+    bool test_run = false;             // --frames and the other test options: never wait for the window's focus
 };
 
 // Before hw_init: loads settings.ini and controls.ini from the exe's folder.
 void fe_init(const FeOptions& opt);
 // --set key=value: change a setting for this run only (the menu test uses it); 0 if unknown.
 int fe_override_setting(const char* key_eq_value);
-// BIOS file for the region chosen in the menu (Game page).
+// BIOS file for the region chosen in the menu (System page).
 const char* fe_bios_file(void);
 void fe_note_running_bios(const char* file);   // what the board actually boots with
 

@@ -401,7 +401,7 @@ Back + Start on a controller (or its coin and Start buttons together), or Tab / 
 game pauses while it is open.
 
   Display   window / borderless / full screen, window size, monitor, picture shape (4:3, stretch,
-            whole-number scale, widescreen), enhanced or original graphics, quality, screen filter
+            whole-number scale, widescreen), enhanced or original graphics, quality (Auto, Low, or fixed), screen filter
             (sharp, smooth, scanlines, CRT, CRT curved), frame pacing, graphics card, frame-rate counter
   Widescreen  where the health bars sit, and how each kind of full-screen picture (sword clash, super
             move, round won portrait and so on) is shown in widescreen, with a preview picture of each
@@ -462,7 +462,9 @@ The picture looks wrong:
   Press F9 to switch between Enhanced and Original graphics. If Original is right and Enhanced is not,
   update your graphics driver.
 The game runs slowly:
-  Set Quality to Auto or Performance (Display page).
+  Set Quality to Auto (Display page): it steps down by itself if your graphics card can't keep full speed.
+  On a handheld PC (Steam Deck) or an older laptop choose Low; Original graphics (F9) is lighter still.
+  sams64.log notes the speed every 10 seconds: please include it when reporting.
 No sound:
   Check Volume and Mute on the Audio page, and which device Windows is playing to.
 

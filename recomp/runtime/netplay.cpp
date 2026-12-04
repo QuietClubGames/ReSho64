@@ -530,7 +530,7 @@ bool netplay_start(const NetplayOptions& opt, const char** error) {
                     if (he.proto != PROTO || memcmp(he.build, BUILD, sizeof BUILD))
                         snprintf(no.reason, sizeof no.reason, "The two players have different versions of the game.");
                     else if (he.content != content)
-                        snprintf(no.reason, sizeof no.reason, "The two players' games differ: different game files,\nor a different Language / region (Game page).");
+                        snprintf(no.reason, sizeof no.reason, "The two players' games differ: different game files,\nor a different Language / region (menu: Game).");
                     if (no.reason[0]) {
                         fprintf(stderr, "[netplay] turned a player away: %s\n", no.reason);
                         sendto(g_sock, (const char*)&no, sizeof no, 0, (sockaddr*)&from, sizeof from);

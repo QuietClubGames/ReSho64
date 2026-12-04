@@ -59,11 +59,10 @@ void save_bmp(const MenuArt& a, const std::string& path) {
     fclose(f);
 }
 
-// The pause menu's look for a picture: nearly an ink drawing. Most of the colour is taken out and the whole
-// is dimmed, so the menu's text reads easily over it and the art sits behind the settings instead of
-// competing with them. (The game's own how-to-play demo is drawn the same way.)
+// The pause menu's look for a picture (design A, as ReFury's): the menu draws it in the strip's own colours by
+// its brightness (fe_ui_d3d11.cpp, mode 4), so here a little of the colour is taken out and the whole dimmed a touch.
 void tone_for_menu(MenuArt& a) {
-    constexpr float keep_colour = 0.22f, brightness = 0.70f;
+    constexpr float keep_colour = 0.85f, brightness = 0.92f;
     for (uint32_t& p : a.pixels) {
         if (!(p >> 24)) continue;
         const float r = (float)((p >> 16) & 0xFF), g = (float)((p >> 8) & 0xFF), b = (float)(p & 0xFF);

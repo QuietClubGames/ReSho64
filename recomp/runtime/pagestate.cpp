@@ -42,11 +42,39 @@ void note_written(bool stamp) {
 
 } // namespace
 
+// The machine's memory goes at the same addresses in every run (from ARENA up, in the order it is asked
+// for), so that a state saved to a file in one run is valid in the next: the game's native stack holds
+// pointers into this memory (savefile.cpp). If an address is taken, the memory goes anywhere, and loading a
+// file then moves those pointers instead.
+namespace {
+constexpr uintptr_t ARENA = 0x0000010000000000ull;
+uintptr_t g_next = ARENA;
+bool g_fixed = true;
+uint8_t* place(uint32_t size, DWORD extra) {
+    void* p = nullptr;
+    // Tests (save files): SAMS64_ARENA_SHIFT=n puts the machine's memory n x 64 KB higher, as if the usual
+    // addresses were taken.
+    static const bool shifted = [] { if (const char* e = getenv("SAMS64_ARENA_SHIFT")) g_next += strtoull(e, nullptr, 10) << 16; return true; }();
+    (void)shifted;
+    if (g_fixed && !(p = VirtualAlloc((void*)g_next, size, MEM_RESERVE | MEM_COMMIT | extra, PAGE_READWRITE))) g_fixed = false;
+    g_next += (size + 0xFFFFu) & ~(uintptr_t)0xFFFF;         // reservations are in 64 KB steps
+    if (!p) p = VirtualAlloc(nullptr, size, MEM_RESERVE | MEM_COMMIT | extra, PAGE_READWRITE);
+    return (uint8_t*)p;
+}
+} // namespace
+
+uint8_t* pagestate_alloc_plain(uint32_t size) {
+    uint8_t* p = place((size + PAGE - 1) & ~(PAGE - 1), 0);
+    return p ? p : (uint8_t*)calloc(1, size);
+}
+
+bool pagestate_fixed(void) { return g_fixed; }
+
 uint8_t* pagestate_alloc(uint32_t size) {
     size = (size + PAGE - 1) & ~(PAGE - 1);
     // SAMS64_NOWATCH=1: plain memory, in case the write watch ever misbehaves (states then copy everything)
-    if (getenv("SAMS64_NOWATCH")) return (uint8_t*)calloc(1, size);
-    uint8_t* p = (uint8_t*)VirtualAlloc(nullptr, size, MEM_RESERVE | MEM_COMMIT | MEM_WRITE_WATCH, PAGE_READWRITE);
+    if (getenv("SAMS64_NOWATCH")) return pagestate_alloc_plain(size);
+    uint8_t* p = place(size, MEM_WRITE_WATCH);
     if (!p) return (uint8_t*)calloc(1, size);          // not watched: hw_state copies it whole, as before
     g_areas.push_back({p, size, (uint32_t)g_stamp.size()});
     g_stamp.resize(g_stamp.size() + size / PAGE, 1);

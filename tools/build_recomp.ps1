@@ -72,7 +72,8 @@ try {
 
     $objs = $files | ForEach-Object { & $objOf $_ }
     # d3d11/dxgi: presentation; ole32: menu art (WIC). The shader compiler (d3dcompiler_47.dll) is loaded at run time.
-    & clang++ $objs -o sams64.exe -luser32 -lgdi32 -lwinmm -ld3d11 -ldxgi -lole32 -lws2_32 -lshell32
+    # --disable-dynamicbase: the program loads at the same address every run, so save state files work in the next (runtime/savefile.cpp).
+    & clang++ $objs -o sams64.exe -luser32 -lgdi32 -lwinmm -ld3d11 -ldxgi -lole32 -lws2_32 -lshell32 -ladvapi32 "-Wl,--disable-dynamicbase"
     if ($LASTEXITCODE) { throw "link failed" }
     "built recomp\sams64.exe"
 } finally { Pop-Location }

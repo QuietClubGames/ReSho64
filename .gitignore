@@ -67,3 +67,4 @@ recomp/widescreen_art/
 # --- Test input scripts made by tools/mashscript.py, and previews copied in for a test ---
 recomp/mash*.txt
 recomp/previews/
+recomp/saves/

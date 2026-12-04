@@ -7,6 +7,7 @@
 #include "savestate.h"
 #include "netplay.h"
 #include "pagestate.h"
+#include "savefile.h"
 #include "funcs.h"
 
 #include <algorithm>
@@ -46,7 +47,9 @@ uint8_t* add_region(uint32_t base, uint32_t size, bool ro, const char* name, uin
     // The large areas the game writes to are watched for writes, so that online play's save states only
     // copy the pages that changed (pagestate.h). The sound board's memory is not part of those states.
     const bool big = !ro && (base == 0x00000000 || base == 0x20000000 || base == 0x20100000 || base == 0x30000000);
-    if (!data) data = big ? pagestate_alloc(size) : (uint8_t*)calloc(1, size);
+    // (both kinds at the same addresses every run: save state files hold pointers into them, savefile.cpp)
+    if (!data) data = big ? pagestate_alloc(size) : pagestate_alloc_plain(size);
+    if (!data) hw_fatal("no memory for %s (%u KB)", name, size / 1024);
     g_regions.push_back({base, size, data, ro, name});
     return data;
 }
@@ -435,6 +438,12 @@ uint32_t* hw_phys_words(uint32_t phys) {
 uint32_t hw_frame_number(void) { return g_frame; }
 uint8_t hw_ram_byte(uint32_t addr) { return g_ram[(addr & (HW_RAM_SIZE - 1)) ^ 3]; }
 
+// For save files (savefile.cpp): where each memory region is in this run, in a fixed order.
+extern "C++" void hw_region_ranges(std::vector<std::pair<uintptr_t, uintptr_t>>& out) {
+    out.clear();
+    for (const Region& r : g_regions) out.push_back({(uintptr_t)r.data, (uintptr_t)r.size});
+}
+
 void hw_raise_irq(uint32_t bits) { raise_irq(bits); }
 
 void hw_dump_recent_functions(void) {
@@ -724,6 +733,7 @@ void hw_events(uint8_t* rdram, recomp_context* ctx) {
         // Save-state test (env SAMS64_SAVETEST). The place in the recompiled code this frame ended at is
         // where hw_events was called from.
         savestate_frame(ctx, __builtin_return_address(0), g_in_irq);
+        savefile_frame(ctx);         // the player's save states: saved or loaded here, between frames
         if (g_cfg.max_frames && g_frame >= g_cfg.max_frames) {
             // Fingerprint of main RAM: two runs with the same inputs must print the same value.
             uint64_t h = 1469598103934665603ull;

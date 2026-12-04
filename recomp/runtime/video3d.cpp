@@ -41,6 +41,9 @@ struct polygon {
     polyVert vert[10]{};
     float faceNormal[4]{};
     bool visible = false, flatShade = false, blend = false;
+    bool lit = false;   // lit by the scene's light: the fighters (the stage isn't)
+    uint32_t model = 0; // the model (display list) it came from
+    bool floor = false; // faces straight up or down in the world (a floor): see extend_stage
     u8 texIndex = 0, tex4bpp = 0;
     u16 texPageSmall = 0;
     u32 palOffset = 0;
@@ -287,12 +290,67 @@ void render_triangle(const RVert& _v1, const RVert& _v2, const RVert& _v3, const
 
 // Record a polygon (as a fan) for the high-resolution renderer: its wide-clipped copy, with the
 // same order and clip rectangle as the software rasteriser uses.
+// Widescreen: a floor with a crack between its pieces just outside the 4:3 picture (kCrackedFloors) is also
+// drawn again, each piece made bigger about its middle in its own plane, its texture mirrored past its own
+// span, into a separate picture with its distance. The composite (hd3d.cpp) shows it over the crack.
+static float g_ext_scale = getenv("SAMS64_EXTEND") ? (float)atof(getenv("SAMS64_EXTEND")) : 4.0f;
+// Floors with a crack between their pieces just outside the 4:3 picture, seen in the widened sides as a black
+// triangle growing towards the front corner (models: their display lists in ROM).
+static const uint32_t kCrackedFloors[][2] = {
+    {0x2A6E5F, 0x2A6E9E},   // Hanma's clockwork room (the dark pillar bases show through, left and right)
+};
+static void extend_stage(const polygon* p, bool cracked) {
+    if (!cracked || p->hdn < 3) return;
+    float H[10][7], C[7] = {};
+    for (int j = 0; j < p->hdn; j++) {
+        const HdVert& v = p->hd[j];
+        const float w = v.w > 1e-6f ? v.w : 1e-6f;
+        const float h[7] = {v.x * w, v.y * w, v.z * w, w, v.s, v.t, v.light};
+        for (int k = 0; k < 7; k++) { H[j][k] = h[k]; C[k] += h[k] / p->hdn; }
+    }
+    float smin = 1e9f, smax = -1e9f, tmin = 1e9f, tmax = -1e9f;
+    for (int j = 0; j < p->hdn; j++) {
+        smin = std::min(smin, p->hd[j].s); smax = std::max(smax, p->hd[j].s);
+        tmin = std::min(tmin, p->hd[j].t); tmax = std::max(tmax, p->hd[j].t);
+    }
+    HdVert e[10];
+    for (int j = 0; j < p->hdn; j++) {
+        float o[7];
+        for (int k = 0; k < 7; k++) o[k] = C[k] + g_ext_scale * (H[j][k] - C[k]);
+        o[6] = H[j][6];   // (the light as it was at the corners: spread, not made stronger)
+        e[j] = {o[0], o[1], o[2], o[3], o[4], o[5], o[6]};
+    }
+    for (int j = 1; j < p->hdn - 1; j++) {
+        HdTri t{};
+        t.v[0] = e[0]; t.v[1] = e[j]; t.v[2] = e[j + 1];
+        t.ext = 1;
+        t.tex4bpp = p->tex4bpp; t.texIndex = p->texIndex; t.blend = 0;
+        t.texPageSmall = p->texPageSmall; t.colorIndex = p->colorIndex; t.palOffset = p->palOffset;
+        t.texscrollx = p->texscrollx; t.texscrolly = p->texscrolly;
+        t.tex_mask_x = p->tex_mask_x; t.tex_mask_y = p->tex_mask_y;
+        t.smin = smin; t.smax = smax; t.tmin = tmin; t.tmax = tmax;
+        t.clip_l = (int16_t)g_view_left; t.clip_t = (int16_t)g_view_top;      // (the same view as the polygon's:
+        t.clip_r = (int16_t)g_view_right; t.clip_b = (int16_t)g_view_bottom;  //  wide_scene in hd3d.cpp reads it)
+        g_hd_tris.push_back(t);
+    }
+}
+
 void record_hd(const polygon* p) {
     if (p->hdn < 3 || g_hd_tris.size() > 200000) return;
+    // A piece of a floor that has a crack the game's 4:3 camera never shows (see kCrackedFloors): in the
+    // widened sides the floor carries on over the crack (extend_stage, and the composite in hd3d.cpp).
+    bool cracked = false;
+    if (g_ext_scale > 1.0f && !p->lit && p->floor && !p->flatShade && !p->blend)
+        for (const auto& r : kCrackedFloors) if (p->model >= r[0] && p->model <= r[1]) cracked = true;
+    static const bool all_floors = getenv("SAMS64_CRACK_ALL") != nullptr;   // (test: every floor, to look for cracks)
+    if (all_floors && g_ext_scale > 1.0f && !p->lit && p->floor && !p->flatShade && !p->blend) cracked = true;
     for (int j = 1; j < p->hdn - 1; j++) {
         HdTri t{};
         t.v[0] = p->hd[0]; t.v[1] = p->hd[j]; t.v[2] = p->hd[j + 1];
         t.flat = p->flatShade;
+        t.lit = p->lit;
+        t.cracked = cracked;
+        t.model = p->model; t.floor = p->floor;
         t.tex4bpp = p->tex4bpp; t.texIndex = p->texIndex; t.blend = p->blend;
         t.texPageSmall = p->texPageSmall; t.colorIndex = p->colorIndex; t.palOffset = p->palOffset;
         t.texscrollx = p->texscrollx; t.texscrolly = p->texscrolly;
@@ -301,10 +359,17 @@ void record_hd(const polygon* p) {
         t.clip_r = (int16_t)g_view_right; t.clip_b = (int16_t)g_view_bottom;
         g_hd_tris.push_back(t);
     }
+    extend_stage(p, cracked);
 }
+
+// Whether to draw the 3D the old way too (into the 512x512 buffer the normal picture is made from). Not while
+// the high-resolution renderer draws the picture instead: that work was thrown away, and on a slow processor
+// (a Steam Deck) it cost a good part of each frame. video.cpp decides, once a frame (video_frame).
+bool g_soft3d = true;
 
 void drawShaded(polygon* p) {
     record_hd(p);
+    if (!g_soft3d) return;
     RenderData rd{p->tex4bpp, p->texIndex, p->texPageSmall, p->palOffset, p->colorIndex, p->blend,
                   p->texscrollx, p->texscrolly, p->tex_mask_x, p->tex_mask_y};
     if (p->flatShade) {
@@ -585,12 +650,20 @@ void recoverPolygonBlock(const u16* packet, int& numPolys) {
             }
 
             currentPoly.visible = true;
+            currentPoly.lit = (packet[1] & 0x0008) != 0;
+            currentPoly.model = threeDOffset;
             currentPoly.hdn = 0;
             lastPoly = currentPoly;
 
             setIdentity(m_modelViewMatrix);
             if ((m_dl_upload >> 10) & 1) matmul4(m_modelViewMatrix, m_modelViewMatrix, m_cameraMatrix);
             matmul4(m_modelViewMatrix, m_modelViewMatrix, objectMatrix);
+            {
+                float n[4];
+                vecmatmul4(n, objectMatrix, currentPoly.faceNormal);
+                const float l = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+                currentPoly.floor = l > 1e-6f && std::fabs(n[1]) > 0.85f * l;
+            }
 
             if ((packet[1] & 0x0008) && m_lightStrength > 0.0f) {
                 for (int v = 0; v < 3; v++) {
@@ -787,12 +860,16 @@ extern "C" void video3d_clear(void) {
     g_hd_tris.clear();
 }
 
+void video3d_set_software(bool on) { g_soft3d = on; }
+bool video3d_software(void) { return g_soft3d; }
 void video3d_live_tri_count(size_t* n) { *n = g_hd_tris.size(); }
 // An arena scene is on (see setCameraProjectionMatrix). The game sends a camera every other frame; a few
 // frames of grace keep one odd frame from switching the picture shape back and forth.
 bool video3d_arena(void) { return hw_frame_number() - g_arena_frame <= 4; }
 static std::vector<HdTri> g_hd_frame;
-void video3d_hd_snapshot(void) { g_hd_frame = g_hd_tris; }
+void video3d_hd_snapshot(void) {
+    g_hd_frame = g_hd_tris;
+}
 const HdTri* video3d_hd_tris(size_t* count) { *count = g_hd_frame.size(); return g_hd_frame.data(); }
 const uint8_t* video3d_texture_rom(size_t* size) { *size = m_texturerom.size(); return m_texturerom.data(); }
 

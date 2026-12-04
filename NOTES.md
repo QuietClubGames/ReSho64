@@ -815,3 +815,146 @@ The user's rule: no unlock option unless they have everything a proper character
 - The window class had no icon, so the title bar showed Windows' default (ReBuriki, ReBusters 2nd and ReLayer
   are the same). `fe_window.cpp` now loads icon resource 1 (built into the installed game by
   build_from_rom.py) for the title bar, taskbar and Alt+Tab; a source build without it keeps the default.
+
+## End of the how-to-play demo stays widescreen (2026-12-03)
+- The user saw a moment of black bars as the attract mode's how-to-play demo ends, before the widescreen
+  demo fight. Measured headless (a probe of hd3d's decision, removed): frames 7102-7166 went 4:3. The demo
+  ends on the cliff stage fading to black; the game stops sending its 3D camera, so the arena signal
+  (`video3d_arena`, 4 frames of grace) drops while 27 stage triangles are still drawn.
+- `hd_draw` now keeps the picture wide while a scene that was wide keeps fading: unclipped 3D, and the 2D
+  picture's average brightness (`picture_brightness`) darker than two frames before, or black. The
+  high-score screen after the demo fight (which the user likes in 4:3) dims too, but only after it is up:
+  on its first frame the brightness is unchanged, so it still goes 4:3 on the same frame (8668, 20365).
+  Over the whole 24,000-frame attract loop those are the only changes. The decision is reused when the
+  pause menu draws the same frame again.
+- Clean-boot fingerprint unchanged (9AEE0418C438E8BB).
+
+## Slow Enhanced mode on weak graphics (2026-12-03, ported from ReFury)
+- A Quiver review of ReSho 64: "very slow on Steamdeck OLED" in Enhanced, even turned down. Why: every quality
+  used 4x MSAA, the smallest preset (2x = 1024 lines) is more than the Deck's 800-line screen, Auto never
+  measured anything, and the software rasteriser still drew every 3D triangle into a picture nobody saw.
+- Ported from ReFury (its NOTES, "2026-12-03: slow Enhanced mode on weak graphics"), the user asked for it in
+  every recomp:
+  - **Low 1x** preset: 512 lines, no anti-aliasing; stored as quality=6, listed second in the menu.
+  - **Auto steps down** (hd3d.cpp `auto_step_tick`, D3D11 timestamp queries): 4x AA, 2x, none, 3/4, 1/2 of
+    the resolution, never below 512 lines; on card time over 12.5 ms, or over 8 ms with 6+ of 120 frames
+    late. Never steps back up while running.
+  - **No software 3D while Enhanced draws the picture** (`video3d_set_software`). ReSho 64 has no delayed
+    3D copy (ReFury's g_3d_shown), so here `video_frame` reads the flag the frame was drawn with
+    (`g_picture_has_3d`), and a frame drawn without software 3D (just after F9 to Original) is still drawn by
+    the high-resolution renderer (`video_picture_has_3d`, fe_d3d11.cpp). Headless runs (tests, Setup's
+    previews) always draw software 3D.
+  - Log lines: "system: ..." at start, "[perf] ..." every 10 s. advapi32 on both link lines.
+- Tested: fingerprint 9AEE0418C438E8BB, netplay_test --fast --sim "40,10,2" PASS. Not tested in a window:
+  Auto stepping down (WARP), Low, F9 around the switch, the [perf] lines. The windowed test run was refused
+  in this session; the user tests the installed copy.
+
+## Floor cracks (2026-12-03, fixed)
+- The user saw holes in the corners of the floor on Hanma's stage (the wooden clockwork room) in widescreen.
+- Checked with each frame's 3D triangles (a temporary dump, removed) for Haohmaru against Hanma, Genjuro,
+  Kazuki, Sogetsu, Shiki, Nakoruru, Ukyo, Galford, Hanzo, Rimururu (6000-9000 frames each, so not every
+  variant of every stage): the only gaps are where the widened view runs past the edge of the set the game
+  built for its 4:3 camera (bottom corners on Hanma's rooftop and gear room; one whole side of Genjuro's dojo
+  at some angles; Kazuki's bridge edge; a corner of Shiki's). No hole inside the wooden floor itself was
+  found, and the windowed shots of the clockwork room show the floor whole.
+- Tried: filling such gaps with the floor mirrored at its edge (composite shader). It made visible V-shaped
+  joins and painted the roof edge over the town on the rooftop: worse than the gap. Removed.
+- What the user meant were cracks: hairlines of the backdrop between neighbouring stage pieces, which in the
+  game's data miss each other by about 0.5-4 arcade pixels (wider towards the camera; the back of Hanma's
+  clockwork floor is over 4). In the arcade's 4:3 picture and the software renderer too.
+- Fixed in the HD composite (`fill_crack`, hd3d.cpp): a pixel with no 3D takes the colour of the nearer side
+  when, in at least 2 of 4 directions, there is solid stage on both sides at most 6 arcade px apart and the two
+  sides are within 10% of each other's distance from the camera. Needed: a second render target with the
+  stage's distance (0 for fighters: they are drawn lit, `packet[1] & 8`, the stage isn't) and a coverage pass
+  (see-through texels are left alone, as are the gaps between the maple leaves on Nakoruru's and Rimururu's
+  stage). The distance test keeps the strip of sky between two masts on Galford's ship; the 2-direction rule
+  keeps the inside corners of railing openings. Costs about 0.1 ms of graphics card a frame (RTX 5070 Ti, 1706x960).
+- Checked with window runs on all 11 stages (before/after/holes shown, `widescreen_work/floor/stg.py`): every
+  change is a seam (boards, planks, a carpet edge, a beam). Left: a few pixels between a fighter's spikes
+  during the one-frame white hit flash (the flash is drawn unlit); one small notch where Hanma's clockwork
+  crack meets the green beam in 4:3 only.
+- **Corner "black triangles" (Hanma's clockwork room, the user's report), fixed (2026-12-04):** a crack in
+  the floor. Two of its pieces (models 2A6E74 and 2A6E7B, part of 2A6E5F-2A6E9E) don't meet just outside the
+  4:3 picture, and the wedge between them grows towards the front corners. In widescreen the pillars' bases
+  (models 2A6DE1/E8/EF, tex 13/14 pal 1344), which go on below the floor, are drawn there and show through
+  black; in 4:3 they're culled. The rooftop has the same crack (the floor is the same models), showing a
+  yellow sliver, also in 4:3 (left as the game draws it there).
+  Found with a temporary probe listing the triangles under a pixel, then hiding models one range at a time.
+  Fix: `kCrackedFloors` in video3d.cpp lists the floor's models. Those pieces are marked (HdTri.black, flag 16:
+  the stage target's second channel) and drawn again 4x bigger about their middle (extend_stage; texture
+  mirrored past its span, the light as it was) into a picture of their own with its distance. In widescreen
+  the composite shows that floor where the scenery lies under it (3% margin) and the hole has the real floor
+  on at least two sides, going left/right/up/down across the hole (`floor_round`): not past the floor's edge
+  (between the railings, behind the green beam). Fighters stay in front (the stage target is 0 there).
+  Checked: all 11 stages, 16:9 and 4:3. Only Hanma's changes, only in widescreen; every change is a dark or
+  yellow gap turned to floor. No measurable cost. Left: a dark slatted hole by the green beam on the rooftop
+  (bounded by the beam on two sides, so the rule can't tell it from the edge), also in 4:3.
+  Tried first, dropped: replacing dark pixels in general (hit real dark art: Genjuro's and Shiki's floor gaps,
+  the rooftop's green beam, Kazuki's bamboo, the fighters' shadows), carrying on every stage polygon (a jumble
+  of planes). Kazuki's bridge drop is meant to be there (the user): never fill it. `SAMS64_EXTEND=0` turns
+  the fix off, `SAMS64_NO_EXTEND_SHOW=1` keeps the floor carried on but doesn't show it.
+  Survey of all stages for more (2026-12-04): `SAMS64_CRACK_ALL=1` treats every floor as cracked and
+  `SAMS64_CRACK_SHOW=1` paints what would be filled magenta (`widescreen_work/floor/crackwalk.py`, `cwside.py`).
+  It marks real scenery under floor level too (shrine steps, Hanzo's sunken floor), so read the pictures.
+  Only Hanma's floor has such a crack. Different problem: Genjuro's and Shiki's rooms aren't built past the
+  4:3 view (no walls, floor or ceiling there, no 2D backdrop behind), so the widened sides show black. Hanzo's
+  and Kazuki's sides show their 2D backdrop (fine; Kazuki's drop is meant).
+- Test switches: `SAMS64_NO_CRACK_FILL=1` (as before), `SAMS64_SHOW_NO3D=1` (magenta: no 3D left after the
+  fill; cyan: see-through texel), `SAMS64_CRACK_ZTOL` (the distance limit, default 0.1).
+
+## Save states, the new pause menu, weak graphics cards (2026-12-04, for 0.1.2)
+
+The three queued items of `D:\Recomp Shared\TRACKER.md` (owner: "Let's get 1, 2, and 3 done"), ported from
+ReBuriki's working copy (which has ReFury 0.1.6-0.1.8 in it) by a three-way merge: base = the ReBuriki commit
+ReSho was copied from, theirs = ReBuriki now (BURIKI_ renamed SAMS64_), ours = ReSho. Work files in
+`work_port/` (not part of the game). Backup of the code before: `backups/code_2026-12-04_before_ports`.
+
+- **Weak graphics cards:** ReSho already had the Low quality, Auto stepping down, the software-3D skip and
+  the [perf] log lines. New: the **Graphics card** setting changes straight away (`switch_gpu` in
+  fe_window.cpp; test switch `SAMS64_GPU_AT="frame:card,..."`).
+- **Save states:** `savefile.cpp` / `savefile.h` (file magic `RESHO64S`; `SAMS64_STATEFILE=save:N:path;load:N:path`
+  for tests), `frontend/fe_slots.cpp` (8 slots + undo.state in `saves/`, with pictures), the keys and buttons
+  in fe_input.cpp (`k_ss_names`, `back_chords`: the save state buttons are taken out of what the game sees).
+  ReSho's controller sources are 64-bit (`SRC_BIT`, SDL's generic buttons above SRC_J1), ReBuriki's 32-bit: the
+  merged code uses `uint64_t` / `SRC_BIT` throughout. Linked with `--disable-dynamicbase` (build_recomp.ps1 and
+  build_from_rom.py) so a file saved in one run loads in the next. Setup keeps `saves/`; Uninstall deletes it
+  only when asked to delete the settings too.
+- **The pause menu (design A):** ReFury's slanted strip with the sections, the settings in a slanted panel.
+  ReSho's colours in product.h (strip 16131A, accent D23A24, darker accent 9E2414, ink 160806; the test
+  switch `SAMS64_MENU_COLOURS` overrides them). The fighters' illustrations (menu_art.cpp, from the ROMs) are
+  drawn toned inside the strip. The title is 一時停止 ("pause") in `UI_FONT_JP`: the first of HG Gyoshotai,
+  HG Seikaishotai, Yu Mincho, MS Mincho, Yu Gothic UI ... that has the four characters (a brush font when
+  Office's HG fonts are there, otherwise Yu Gothic, which every Windows 10/11 has); "PAUSE" if none has.
+  Pages: Resume, Save states, Picture (the old Display and Widescreen pages together: a widescreen row shows
+  its preview under the rows, which make room for it), Sound, Controls (a third group, Save states),
+  Game (the old Game and Rules pages together), Online, System. Old page names still work for `--menu-test`.
+- Merge slips found and fixed: a shader string line broken by a raw newline, a duplicated
+  `g_picture_has_3d`. (The Bash tool's heredocs ate backslashes in my edit scripts: escapes are written with
+  chr(92) now.)
+- Tested (hidden windows): every page drawn at 1920x1080; save at frame 2000 (attract) and 3600 (a fight,
+  Haohmaru v Hanzo, widescreen Enhanced), loaded in fresh runs with `SAMS64_STACK_SHIFT` /
+  `SAMS64_ARENA_SHIFT`: the same RAM fingerprint at the end as a run that never saved; quick save F5 / next
+  slot F7 / the Save states page with both pictures; netplay_test PASS (40 ms, 2% loss, fast). Not tried on a
+  real controller.
+
+## The menu in two steps, QUIT, Peek, filter card, sound options (2026-12-04, for 0.1.2)
+
+Copied from ReFury 0.1.9 and 0.1.10 (D:\Recomp Shared\TRACKER.md section 3b; ReFury's NOTES.md explains each
+piece). Merged three ways (base: ReBuriki's design-A copy, which is what ReSho's menu came from), then every hunk
+from ReFury checked by hand so nothing of Fatal Fury came along (its step buttons, Li Xiangfei, Language row,
+one-press rebinding, 432-line picture). work_port\m2 has the merge; backups\pre_menu3b the files before it.
+- Sections: RESUME, SAVE STATES, PICTURE, SOUND, CONTROLS, SYSTEM (the old GAME page plus the operator menu,
+  Pause in the background, Menu style, Menu mouse), ONLINE, QUIT (a box: Back to the game / Restart / Quit).
+- Two steps (menu_style 0, the default) or Quick (1, the old LB / RB way). Menu mouse off by default.
+- Peek: hold Y / P (middle mouse with Menu mouse): the menu fades away to the paused game.
+- Screen filter card: uip_preview_card (renamed from ReFury's uip_preview, which in ReSho already draws the
+  widescreen preview pictures), drawn as overlay mode 6 (mode 5 stays the widescreen preview; both share texture
+  slot t3, never in the same frame).
+- Sound: Sound in the background, Sound output (audio_out.cpp taken whole from ReFury: waveOut by device, full
+  names from Core Audio). System: Pause in the background (off by default).
+- product.h gained PICTURE_TOP 0, PICTURE_H 448, FRAME_HZ, FRAME_HZ_TEXT (the names ReFury's shared code uses).
+- Tests: --menu-test display-list / quitbox / filter / filter-peek / "display@Sword clash"; --shot-frames;
+  SAMS64_MENU_ART=N picks the strip's picture (the contact sheet, work_portrt). Key runs: into PICTURE and back,
+  down to QUIT, the box, Back to the game (game carries on); mouse clicks QUIT then Back to the game.
+  netplay_test --fast --sim "40,10,2" PASS. Not tried on a real controller or by hand with the mouse; Sound
+  output not heard by ear.

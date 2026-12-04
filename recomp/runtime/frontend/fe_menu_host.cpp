@@ -10,6 +10,7 @@
 #include "ui.h"
 #include "../hw.h"
 #include "../netplay.h"
+#include "../audio_out.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -38,6 +39,7 @@ static void apply(int save) {
     }
     if (g_settings.pacing != g_applied_pacing) { video_set_pacing(g_settings.pacing); g_applied_pacing = g_settings.pacing; }
     g_aspect_mode = g_settings.aspect;
+    audio_out_set_device(g_settings.audio_device);     // (does nothing unless it changed)
     g_blit_smooth = g_settings.filter == FILTER_SMOOTH;
     g_blit_scan = g_settings.filter == FILTER_SCANLINES ? 1.0f : 0.0f;
     g_blit_crt = g_settings.filter == FILTER_CRT ? 1 : g_settings.filter == FILTER_CRT_CURVED ? 2 : 0;
@@ -54,6 +56,7 @@ static void apply(int save) {
 }
 
 static void host_settings_changed(void) { apply(1); }
+void fe_settings_changed(void) { apply(1); }
 static const char* host_controller_name(int i) { return pad_player_name(i); }
 static void host_start_capture(int action) { g_capture = action; g_capture_t = 0; }
 static int host_capturing(void) { return g_capture; }
@@ -165,6 +168,11 @@ static int host_gpu_count(void) { return d3d_gpu_count(); }
 static const char* host_gpu_name(int i) { return d3d_gpu_name(i); }
 static const char* host_save_info(void) { return fe_nvram_path() ? "nvram.bin" : "Not kept this run"; }
 
+static const char* host_ss_text(int ss, int pad) { return bind_ss_text(ss, pad); }
+static int host_ss_hold(void) { return bind_ss_hold(); }
+static void host_set_ss_hold(int src) { bind_set_ss_hold(src); }
+static void host_slot_select(int n) { if (n >= 1 && n <= NUM_SLOTS && n != g_settings.save_slot) { g_settings.save_slot = n; apply(1); } }
+
 static const UiHost k_host = {
     host_settings_changed, host_controller_name, bind_pad_name, bind_key_name, host_start_capture, host_capturing,
     host_reset_bindings, bind_deadzone_percent, bind_set_deadzone_percent, host_operator_menu, host_restart, host_quit,
@@ -173,6 +181,9 @@ static const UiHost k_host = {
     host_online_ping,
     bind_pad_count, bind_pad_at, bind_stick, bind_set_stick, bind_scheme, bind_set_scheme,
     bind_swap, bind_set_swap,
+    slots_allowed, slot_state, slot_when, slots_selected, host_slot_select, slot_save, slot_load, slot_delete,
+    host_ss_text, host_ss_hold, host_set_ss_hold,
+    audio_out_device_count, audio_out_device_name,
 };
 
 void menu_host_init(void) {
@@ -199,6 +210,21 @@ static void menu_toggle(int dev) {
     ui_menu_toggle(dev);
 }
 
+// A save state button (SS_*), from the keyboard or a controller.
+static void ss_do(int ss, int dev) {
+    switch (ss) {
+    case SS_SAVE: slots_quick_save(); break;
+    case SS_LOAD: slots_quick_load(); break;
+    case SS_PREV: slots_step(-1); break;
+    case SS_NEXT: slots_step(1); break;
+    case SS_UNDO: slots_undo(); break;
+    case SS_PAGE:
+        if (!ui_menu_visible() || !ui_menu_wants_pause()) { ui_menu_set_page(UI_PAGE_SAVES); menu_toggle(dev); }
+        else ui_key(UI_CLOSE, dev);
+        break;
+    }
+}
+
 // Alt+Enter / F11: window <-> the full-screen mode last used (borderless unless exclusive was chosen)
 static int g_last_full = DISPLAY_BORDERLESS;
 static void toggle_fullscreen(void) {
@@ -220,6 +246,16 @@ static void keyboard(void) {
             apply(1);
             ui_toast(g_settings.enhanced ? "Enhanced graphics" : "Original arcade graphics");
             continue;
+        }
+        // the save state keys (Controls > Save states; F5 quick save, F8 load, F6 / F7 the slot, F4 undo, F1 the
+        // SAVES page by default). In the menu only the SAVES page key works (it closes the menu again).
+        if (g_capture < 0 && !ui_text_editing()) {
+            int ss = -1;
+            for (int i = 0; i < SS_COUNT; i++) if (bind_ss_key(i) == vk) ss = i;
+            if (ss == SS_PAGE || (ss >= 0 && !ui_menu_visible())) {
+                if (!repeat) ss_do(ss, UI_DEV_KEYBOARD);
+                continue;
+            }
         }
         if (g_capture >= 0) {                         // the editing box: Esc or Enter closes it, another key becomes the key
             if (repeat) continue;
@@ -255,6 +291,8 @@ static void keyboard(void) {
         case VK_RETURN: case VK_SPACE: if (!repeat) ui_key(UI_OK, UI_DEV_KEYBOARD); break;
         case VK_ESCAPE: case VK_BACK: if (!repeat) ui_key(UI_BACK, UI_DEV_KEYBOARD); break;
         case VK_TAB: if (!repeat) ui_key(UI_CLOSE, UI_DEV_KEYBOARD); break;
+        case VK_F5: case 'S': if (!repeat) ui_key(UI_X, UI_DEV_KEYBOARD); break;     // (the SAVES page: save here)
+        case VK_DELETE: if (!repeat) ui_key(UI_Y, UI_DEV_KEYBOARD); break;           // (the SAVES page: delete)
         case 'Q': case VK_PRIOR: ui_key(UI_PREV_TAB, UI_DEV_KEYBOARD); break;
         case 'E': case VK_NEXT: ui_key(UI_NEXT_TAB, UI_DEV_KEYBOARD); break;
         }
@@ -280,6 +318,35 @@ static void controller(float dt) {
         }
     }
 
+    // remapping a save state button: a button on its own (pressed and let go), or held while another is pressed
+    if (g_capture >= SS_ACTION) {
+        static int first = -1;
+        g_capture_t += dt;
+        int hold = -1, btn = -1;
+        if (first < 0) {
+            if (pressed) { first = 0; while (!(pressed & SRC_BIT(first))) first++; g_capture_t = 0; }
+            else if (g_capture_t > 8.0f) g_capture = -1;
+        } else if (pressed & ~SRC_BIT(first)) {
+            const uint64_t p = pressed & ~SRC_BIT(first);
+            int s = 0;
+            while (!(p & SRC_BIT(s))) s++;
+            hold = first; btn = s;
+        } else if (!(held & SRC_BIT(first))) {
+            hold = SRC_NONE; btn = first;
+        }
+        if (btn > 0) {
+            const int warn = bind_set_ss_pad(g_capture - SS_ACTION, hold, btn);
+            char b[128];
+            if (warn & 1) { snprintf(b, sizeof b, "%s is also a game button: the game won't see it now", pad_src_name(btn)); ui_toast(b); }
+            if (warn & 2) { snprintf(b, sizeof b, "The game gets %s only when it's let go now", pad_src_name(hold)); ui_toast(b); }
+            g_capture = -1;
+            g_combo_latched = true;
+        }
+        if (g_capture < 0) first = -1;
+        g_prev_held = held;
+        return;
+    }
+
     // remapping: the next newly pressed button (not the one that started it)
     if (g_capture >= 0) {
         g_capture_t += dt;
@@ -301,6 +368,35 @@ static void controller(float dt) {
         return;
     }
 
+    // The save state buttons (Controls > Save states; Back + RB quick save, LB load, D-pad left / right the slot, LT
+    // undo, Y the SAVES page by default). The game doesn't see them (fe_input.cpp back_chords). A held-button pair
+    // comes first: a button on its own doesn't also fire when it's pressed as the second of a pair.
+    if (!ui_menu_visible() && !g_combo_latched) {
+        bool page = false;
+        uint64_t paired = 0;
+        for (int i = 0; i < SS_COUNT; i++) {
+            int h, b;
+            bind_ss_pad(i, &h, &b);
+            if (b && h && (held & SRC_BIT(h)) && (pressed & SRC_BIT(b))) {
+                paired |= SRC_BIT(b);
+                if (i == SS_PAGE) page = true; else ss_do(i, UI_DEV_PAD);
+            }
+        }
+        for (int i = 0; i < SS_COUNT; i++) {
+            int h, b;
+            bind_ss_pad(i, &h, &b);
+            if (b && !h && (pressed & SRC_BIT(b)) && !(paired & SRC_BIT(b))) {
+                if (i == SS_PAGE) page = true; else ss_do(i, UI_DEV_PAD);
+            }
+        }
+        if (page) {
+            ss_do(SS_PAGE, UI_DEV_PAD);
+            g_combo_latched = true;
+            g_prev_held = held;             // (the press that opened it isn't also a press in the menu)
+            return;
+        }
+    }
+
     // Back + Start together opens or closes the menu
     if ((held & back_bit) && (held & start_bit) && (pressed & (back_bit | start_bit)) && !g_combo_latched) {
         menu_toggle(UI_DEV_PAD);
@@ -314,6 +410,8 @@ static void controller(float dt) {
         if (pressed & (SRC_BIT(SRC_B) | SRC_J(2))) ui_key(UI_BACK, UI_DEV_PAD);
         if (pressed & (SRC_BIT(SRC_LB) | SRC_J(5))) ui_key(UI_PREV_TAB, UI_DEV_PAD);
         if (pressed & (SRC_BIT(SRC_RB) | SRC_J(6))) ui_key(UI_NEXT_TAB, UI_DEV_PAD);
+        if (pressed & SRC_BIT(SRC_X)) ui_key(UI_X, UI_DEV_PAD);
+        if (pressed & SRC_BIT(SRC_Y)) ui_key(UI_Y, UI_DEV_PAD);
         if ((pressed & start_bit) && !(held & back_bit)) ui_key(UI_CLOSE, UI_DEV_PAD);
         // directions from the D-pad or the stick, with key repeat
         int dir = pad_stick_dir();
@@ -339,8 +437,21 @@ static void controller(float dt) {
 
 void menu_host_frame(float dt) {
     keyboard();
+    {   // the mouse over the open menu (Menu mouse; fe_window.cpp queues it with the keys)
+        int ev;
+        float x, y;
+        while (video_pop_mouse(&ev, &x, &y)) ui_mouse(ev, x, y);
+    }
     controller(dt);
+    {   // Peek: held, not pressed (Y on any controller, P, or the middle mouse button with Menu mouse on)
+        const bool focused = video_focused();
+        const bool held = (pad_held_all() & SRC_BIT(SRC_Y)) ||
+                          (focused && (GetAsyncKeyState('P') & 0x8000)) ||
+                          (focused && ui_menu_mouse_on() && (GetAsyncKeyState(VK_MBUTTON) & 0x8000));
+        ui_menu_peek(held ? 1 : 0);
+    }
     ui_update(dt);
+    video_pointer_refresh();
     float b = ui_backdrop();
     g_blit_dim = b;
     g_blit_blur = b;

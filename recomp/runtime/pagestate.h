@@ -10,6 +10,10 @@
 // they were asked for (main RAM first), and are laid out in a PageCopy in that order.
 uint8_t* pagestate_alloc(uint32_t size);
 bool pagestate_owns(const uint8_t* data);
+// Zeroed memory for any other area of the machine, not watched. Both kinds go at fixed addresses (pagestate.cpp)
+// while they can; pagestate_fixed() says whether all of them did.
+uint8_t* pagestate_alloc_plain(uint32_t size);
+bool pagestate_fixed(void);
 
 // One saved copy of all the watched areas.
 struct PageCopy {

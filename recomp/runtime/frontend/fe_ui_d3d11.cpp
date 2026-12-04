@@ -22,7 +22,9 @@ struct UVtx {
     uint32_t col;        // RGBA8
     float lx, ly;        // position relative to the rectangle centre, pixels
     float hx, hy;        // half size
-    float radius, border, feather, mode;   // mode 0 = shape, 1 = text, 2 = art, 3 = a widescreen preview
+    float radius, border, feather, mode;   // mode 0 = shape, 1 = text, 2 = art, 3 = save picture,
+                                           // 4 = art in two colours, cut off outside a slanted shape,
+                                           // 5 = a widescreen preview, 6 = the filter preview card (slanted)
     uint32_t bcol;
 };
 
@@ -33,20 +35,34 @@ struct Glyph { float u0, v0, u1, v1, w, h, xoff, adv; };
 struct Font { Glyph g[128 + 32]; float line_h, ascent; int extra_cp[32]; int nextra; };
 
 static const int k_extra[] = {0x00D7, 0x203A, 0x2039, 0x2022, 0x25CF, 0x2014, 0x00B7, 0x2026, 0x2190, 0x2192,
-                              0x2191, 0x2193, 0x2713};
+                              0x2191, 0x2193, 0x2713,
+                              // the menu's section symbols (UI_FONT_ICON): play, slots, picture, note, cross, star,
+                              // arrows both ways, power
+                              0x25B6, 0x25E7, 0x25A3, 0x266A, 0x271A, 0x2605, 0x21C4, 0x23FB};
 static Font g_fonts[UI_FONT_COUNT];
 static float g_font_scale;               // pixels per virtual unit the atlas was built for
 static ID3D11Texture2D* atlas_tex;
 static ID3D11ShaderResourceView* atlas_srv;
 
-struct FontSpec { const char *face, *fallback; int weight; float size; };
+struct FontSpec { const char *face, *fallback; int weight; float size; int italic = 0; };
 static const FontSpec k_font_spec[UI_FONT_COUNT] = {
     {"Segoe UI Semibold", "Segoe UI", FW_SEMIBOLD, 25},          // UI_FONT_BODY
     {"Segoe UI", "Segoe UI", FW_NORMAL, 23},                     // UI_FONT_VALUE
     {"Segoe UI Semibold", "Segoe UI", FW_SEMIBOLD, 19},          // UI_FONT_SMALL
     {"Bahnschrift SemiBold", "Segoe UI Semibold", FW_SEMIBOLD, 25},   // UI_FONT_HEAD
     {"Bahnschrift Bold", "Segoe UI Black", FW_BOLD, 50},         // UI_FONT_TITLE
+    {"Bahnschrift Bold", "Segoe UI Black", FW_BOLD, 38, 1},      // UI_FONT_CAT
+    {"Bahnschrift Bold", "Segoe UI Black", FW_BOLD, 96, 1},      // UI_FONT_HUGE
+    {"Segoe UI Symbol", "Segoe UI", FW_NORMAL, 28},              // UI_FONT_ICON
+    {"HGGyoshotai", "Yu Gothic UI", FW_BOLD, 100, 1},             // UI_FONT_JP (k_jp_faces)
 };
+// UI_FONT_JP: the first of these the PC has with the characters (brush, then Mincho, then Gothic: every
+// Windows 10 / 11 has Yu Gothic UI). It holds only the title's characters.
+static const char* const k_jp_faces[] = {"HGGyoshotai", "HGPGyoshotai", "HGSeikaishotaiPRO", "HGKyokashotai",
+                                         "Yu Mincho", "MS Mincho", "Yu Gothic UI", "Yu Gothic", "MS Gothic", "Meiryo"};
+static const int k_jp[] = {0x4E00, 0x6642, 0x505C, 0x6B62};
+static int g_has_jp;
+int uip_has_jp(void) { return g_has_jp; }
 
 static Glyph* glyph_for(Font* f, int cp) {
     if (cp >= 32 && cp < 127) return &f->g[cp];
@@ -55,7 +71,7 @@ static Glyph* glyph_for(Font* f, int cp) {
 }
 
 static int build_atlas(float scale) {
-    const int AW = 2048, AH = 1024;
+    const int AW = 2048, AH = 2048;
     uint8_t* pix = (uint8_t*)calloc((size_t)AW * AH, 1);
     HDC dc = CreateCompatibleDC(nullptr);
     BITMAPINFO bi = {};
@@ -74,15 +90,29 @@ static int build_atlas(float scale) {
         memset(f, 0, sizeof *f);
         int px = (int)lroundf(k_font_spec[fi].size * scale);
         if (px < 8) px = 8;
-        HFONT font = CreateFontA(-px, 0, 0, 0, k_font_spec[fi].weight, 0, 0, 0, DEFAULT_CHARSET, OUT_TT_PRECIS,
+        const DWORD it = (DWORD)k_font_spec[fi].italic;
+        HFONT font = CreateFontA(-px, 0, 0, 0, k_font_spec[fi].weight, it, 0, 0, DEFAULT_CHARSET, OUT_TT_PRECIS,
                                  CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, k_font_spec[fi].face);
         HGDIOBJ oldf = SelectObject(dc, font);
         char got[64] = {0};
         GetTextFaceA(dc, sizeof got, got);
-        if (_stricmp(got, k_font_spec[fi].face) != 0) {         // not installed: fall back
+        if (fi == UI_FONT_JP) {                                  // the first face with all the title's characters
+            g_has_jp = 0;
+            for (const char* face : k_jp_faces) {
+                SelectObject(dc, oldf);
+                DeleteObject(font);
+                font = CreateFontA(-px, 0, 0, 0, k_font_spec[fi].weight, it, 0, 0, DEFAULT_CHARSET, OUT_TT_PRECIS,
+                                   CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, face);
+                oldf = SelectObject(dc, font);
+                WCHAR w[4] = {(WCHAR)k_jp[0], (WCHAR)k_jp[1], (WCHAR)k_jp[2], (WCHAR)k_jp[3]};
+                WORD idx[4];
+                if (GetGlyphIndicesW(dc, w, 4, idx, GGI_MARK_NONEXISTING_GLYPHS) == 4 &&
+                    idx[0] != 0xFFFF && idx[1] != 0xFFFF && idx[2] != 0xFFFF && idx[3] != 0xFFFF) { g_has_jp = 1; break; }
+            }
+        } else if (_stricmp(got, k_font_spec[fi].face) != 0) {   // not installed: fall back
             SelectObject(dc, oldf);
             DeleteObject(font);
-            font = CreateFontA(-px, 0, 0, 0, k_font_spec[fi].weight, 0, 0, 0, DEFAULT_CHARSET, OUT_TT_PRECIS,
+            font = CreateFontA(-px, 0, 0, 0, k_font_spec[fi].weight, it, 0, 0, DEFAULT_CHARSET, OUT_TT_PRECIS,
                                CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, k_font_spec[fi].fallback);
             oldf = SelectObject(dc, font);
         }
@@ -90,17 +120,18 @@ static int build_atlas(float scale) {
         GetTextMetricsA(dc, &tm);
         f->line_h = (float)tm.tmHeight;
         f->ascent = (float)tm.tmAscent;
-        f->nextra = nextra;
-        for (int i = 0; i < nextra; i++) f->extra_cp[i] = k_extra[i];
-        int total = 95 + nextra;
+        const int* extra = fi == UI_FONT_JP ? k_jp : k_extra;
+        f->nextra = fi == UI_FONT_JP ? 4 : nextra;
+        for (int i = 0; i < f->nextra; i++) f->extra_cp[i] = extra[i];
+        int total = 95 + f->nextra;
         for (int gi = 0; gi < total; gi++) {
-            int cp = gi < 95 ? 32 + gi : k_extra[gi - 95];
+            int cp = gi < 95 ? 32 + gi : extra[gi - 95];
             Glyph* g = gi < 95 ? &f->g[cp] : &f->g[128 + (gi - 95)];
             WCHAR wc = (WCHAR)cp;
             ABC abc;
             if (!GetCharABCWidthsW(dc, (UINT)cp, (UINT)cp, &abc)) { SIZE sz; GetTextExtentPoint32W(dc, &wc, 1, &sz); abc.abcA = 0; abc.abcB = (UINT)sz.cx; abc.abcC = 0; }
             int pad = 2, left = abc.abcA < 0 ? -abc.abcA : 0;
-            int cw = left + (int)abc.abcB + (abc.abcA > 0 ? abc.abcA : 0) + 2 * pad, ch = tm.tmHeight;
+            int cw = left + (int)abc.abcB + (abc.abcA > 0 ? abc.abcA : 0) + 2 * pad + (it ? tm.tmHeight / 5 : 0), ch = tm.tmHeight;
             if (cw > 250) cw = 250;
             memset(bits, 0, 256 * 256 * 4);
             TextOutW(dc, pad + left, 0, &wc, 1);
@@ -178,6 +209,33 @@ void uip_rect(float x, float y, float w, float h, float radius, uint32_t top, ui
         q->lx = q->x - cx; q->ly = q->y - cy;
         q->hx = Wp / 2; q->hy = Hp / 2;
         q->radius = R; q->border = B; q->feather = F; q->mode = 0;
+        q->bcol = bc;
+    }
+}
+
+// A parallelogram: the shape's distance is measured in "unslanted" coordinates (x moved back by the slant at
+// that height), which are still linear across the quad, so the shader needs nothing new.
+void uip_skew(float x, float y, float w, float h, float skew, uint32_t top, uint32_t bottom, float border,
+              uint32_t border_col, float feather) {
+    if (w <= 0 || h <= 0) return;
+    const float s = g_scale;
+    const float X = g_ox + x * s, Y = g_oy + y * s, Wp = w * s, Hp = h * s, B = border * s, F = feather * s;
+    const float k = skew / h;                          // x moved right per unit up
+    const float grow = F + 1.5f, cx = X + Wp / 2, cy = Y + Hp / 2;
+    const float ys[2] = {Y - grow, Y + Hp + grow};
+    const uint32_t ct = rgba_to_abgr(top), cb = rgba_to_abgr(bottom), bc = rgba_to_abgr(border_col);
+    UVtx* v = push(6);
+    for (int n = 0; n < 6; n++) {
+        UVtx* q = &v[n];
+        const int xi = k_quad[n][0], yi = k_quad[n][1];
+        q->y = ys[yi];
+        const float shift = k * (cy - q->y);           // this height's slant
+        q->x = (xi ? X + Wp + grow * 1.5f : X - grow * 1.5f) + shift;
+        q->u = q->v = 0;
+        q->col = yi ? cb : ct;
+        q->lx = q->x - shift - cx; q->ly = q->y - cy;
+        q->hx = Wp / 2; q->hy = Hp / 2;
+        q->radius = 0; q->border = B; q->feather = F; q->mode = 0;
         q->bcol = bc;
     }
 }
@@ -291,6 +349,7 @@ static void load_art() {
 void uip_art_next(void) {
     if (!art_tried) { if (d3d_dev()) load_art(); return; }
     if (arts.empty()) return;
+    if (const char* e = getenv("SAMS64_MENU_ART")) { show_art(atoi(e) % (int)arts.size()); return; }   // (tests: the contact sheet)
     static std::mt19937 rng(GetTickCount());
     if (art_bag.empty()) {       // a new shuffled round, never starting with the one just shown
         for (int i = 0; i < (int)arts.size(); i++) art_bag.push_back(i);
@@ -374,8 +433,140 @@ int uip_preview(const char* name, float x, float y, float w, float h, float radi
     if (!it->second.srv) return 0;
     prev_srv = it->second.srv;
     const uint32_t c = 0xFFFFFF00u | (uint32_t)(alpha * 255.0f + 0.5f);
-    rect_common(x, y, w, h, radius, c, c, c, c, 3, 0, 0, 1, 1);
+    rect_common(x, y, w, h, radius, c, c, c, c, 5, 0, 0, 1, 1);
     return 1;
+}
+
+float uip_art_w(float h) { return art_srv && art_h > 0 ? h * (float)art_w / (float)art_h : 0; }
+
+float uip_art_faded(float x, float y, float h, float alpha) {
+    if (!art_srv || h <= 0) return 0;
+    const float w = h * (float)art_w / (float)art_h;
+    // a 3 x 2 grid of quads: see-through at the left and right ends and along the bottom
+    const float xs[4] = {0, 0.32f, 0.72f, 1}, xa[4] = {0, 1, 1, 0};
+    const float ys[3] = {0, 0.80f, 1}, ya[3] = {1, 1, 0};
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 2; j++) {
+            uint32_t c[2][2];
+            for (int a = 0; a < 2; a++)
+                for (int b = 0; b < 2; b++)
+                    c[a][b] = 0xFFFFFF00u | (uint32_t)(alpha * xa[i + a] * ya[j + b] * 255.0f + 0.5f);
+            rect_common(x + xs[i] * w, y + ys[j] * h, (xs[i + 1] - xs[i]) * w, (ys[j + 1] - ys[j]) * h, 0,
+                        c[0][0], c[1][0], c[0][1], c[1][1], 2, xs[i], ys[j], xs[i + 1], ys[j + 1]);
+        }
+    return w;
+}
+
+void uip_art_toned(float x, float y, float h, float alpha, uint32_t dark, uint32_t light,
+                   float cx, float cy, float cw, float ch, float cskew) {
+    if (!art_srv || h <= 0 || cw <= 0 || ch <= 0) return;
+    const float w = h * (float)art_w / (float)art_h, s = g_scale;
+    // the cut-off shape, in pixels: distances are measured as for uip_skew (mode 4 uses the same shape test)
+    const float CX = g_ox + (cx + cw / 2) * s, CY = g_oy + (cy + ch / 2) * s, HX = cw * s / 2, HY = ch * s / 2;
+    const float k = cskew / ch;
+    const float xs[3] = {0, 0.40f, 1}, xa[3] = {0, 1, 1};          // see-through at the left end
+    // and along the bottom; also a short way in from the top, as Buriki's portraits end there in a straight line
+    // where the game's sprite blocks end
+    const float ys[4] = {0, 0.07f, 0.78f, 1}, ya[4] = {0, 1, 1, 0};
+    const uint32_t dk = rgba_to_abgr(dark | 0xFFu), lt = rgba_to_abgr(light | 0xFFu);
+    for (int i = 0; i < 2; i++)
+        for (int j = 0; j < 3; j++) {
+            UVtx* v = push(6);
+            for (int n = 0; n < 6; n++) {
+                UVtx* q = &v[n];
+                const int a = k_quad[n][0], b = k_quad[n][1];
+                const float fx = xs[i + a], fy = ys[j + b];
+                q->x = g_ox + (x + fx * w) * s; q->y = g_oy + (y + fy * h) * s;
+                q->u = fx; q->v = fy;
+                const uint32_t al = (uint32_t)(alpha * xa[i + a] * ya[j + b] * 255.0f + 0.5f);
+                q->col = (dk & 0x00FFFFFFu) | (al << 24);
+                q->bcol = lt;
+                q->lx = q->x - k * (CY - q->y) - CX; q->ly = q->y - CY;
+                q->hx = HX; q->hy = HY;
+                q->radius = 0; q->border = 0; q->feather = 0; q->mode = 4;
+            }
+        }
+}
+
+// ---- the filter preview card ----
+// An upright picture (made by fe_d3d11.cpp at exactly the card's size in pixels) cut off along the card's
+// slanted outline, as uip_art_toned is (mode 6: the same shape test, the picture as it is).
+static int g_prev_w, g_prev_h, g_prev_drawn_w, g_prev_drawn_h;
+
+void uip_preview_card(float x, float y, float w, float h, float skew, float alpha) {
+    if (w <= 0 || h <= 0) return;
+    const float s = g_scale;
+    const float X0 = g_ox + (x - fabsf(skew) / 2) * s, X1 = g_ox + (x + w + fabsf(skew) / 2) * s;
+    const float Y0 = g_oy + y * s, Y1 = g_oy + (y + h) * s;
+    g_prev_drawn_w = (int)(X1 - X0 + 0.5f); g_prev_drawn_h = (int)(Y1 - Y0 + 0.5f);
+    const float CX = g_ox + (x + w / 2) * s, CY = g_oy + (y + h / 2) * s, HX = w * s / 2, HY = h * s / 2, k = skew / h;
+    const uint32_t c = 0xFFFFFF00u | (uint32_t)(alpha * 255.0f + 0.5f);
+    const float xs[2] = {X0 - 1.5f, X1 + 1.5f}, ys[2] = {Y0 - 1.5f, Y1 + 1.5f};
+    UVtx* v = push(6);
+    for (int n = 0; n < 6; n++) {
+        UVtx* q = &v[n];
+        memset(q, 0, sizeof *q);
+        q->x = xs[k_quad[n][0]]; q->y = ys[k_quad[n][1]];
+        q->u = (q->x - X0) / (X1 - X0); q->v = (q->y - Y0) / (Y1 - Y0);
+        q->col = rgba_to_abgr(c);
+        q->lx = q->x - k * (CY - q->y) - CX; q->ly = q->y - CY;
+        q->hx = HX; q->hy = HY;
+        q->mode = 6;
+    }
+}
+
+void ui_d3d_preview_size(int* w, int* h) { *w = g_prev_w; *h = g_prev_h; }
+
+// ---- save state pictures ----
+// One texture holds them all (THUMB_CELLS cells of THUMB_W x THUMB_H, 3 across), kept on the CPU as well so a
+// device reset only has to upload it again.
+static std::vector<uint8_t> thumb_px(THUMB_ATLAS_W * THUMB_ATLAS_H * 4);
+static int thumb_w[THUMB_CELLS], thumb_h[THUMB_CELLS], thumb_dirty = 1;
+static ID3D11Texture2D* thumb_tex;
+static ID3D11ShaderResourceView* thumb_srv;
+
+void uip_thumb_set(int cell, const uint8_t* bgr, int w, int h) {
+    if (cell < 0 || cell >= THUMB_CELLS) return;
+    if (!bgr || w <= 0 || h <= 0) { thumb_w[cell] = thumb_h[cell] = 0; return; }
+    if (w > THUMB_W) w = THUMB_W;
+    if (h > THUMB_H) h = THUMB_H;
+    const int cx = (cell % 3) * THUMB_W, cy = (cell / 3) * THUMB_H;
+    for (int y = 0; y < h; y++) {
+        uint8_t* d = &thumb_px[((size_t)(cy + y) * THUMB_ATLAS_W + cx) * 4];
+        const uint8_t* src = bgr + (size_t)y * w * 3;
+        for (int x = 0; x < w; x++) { d[x * 4] = src[x * 3]; d[x * 4 + 1] = src[x * 3 + 1]; d[x * 4 + 2] = src[x * 3 + 2]; d[x * 4 + 3] = 255; }
+    }
+    thumb_w[cell] = w; thumb_h[cell] = h;
+    thumb_dirty = 1;
+}
+
+int uip_thumb_aspect_x1000(int cell) {
+    return cell >= 0 && cell < THUMB_CELLS && thumb_h[cell] ? thumb_w[cell] * 1000 / thumb_h[cell] : 0;
+}
+
+void uip_thumb(int cell, float x, float y, float w, float h, float radius, float alpha) {
+    if (cell < 0 || cell >= THUMB_CELLS || !thumb_w[cell] || w <= 0 || h <= 0) return;
+    const uint32_t c = 0xFFFFFF00u | (uint32_t)(alpha * 255.0f + 0.5f);
+    // (half a texel in from the cell's edges, so the linear filter doesn't pick up the next cell)
+    const float u0 = ((cell % 3) * THUMB_W + 0.5f) / THUMB_ATLAS_W, v0 = ((cell / 3) * THUMB_H + 0.5f) / THUMB_ATLAS_H;
+    const float u1 = u0 + (thumb_w[cell] - 1.0f) / THUMB_ATLAS_W, v1 = v0 + (thumb_h[cell] - 1.0f) / THUMB_ATLAS_H;
+    rect_common(x, y, w, h, radius, c, c, c, c, 3, u0, v0, u1, v1);
+}
+
+static void thumb_upload() {
+    if (!thumb_tex) {
+        D3D11_TEXTURE2D_DESC td = {};
+        td.Width = THUMB_ATLAS_W; td.Height = THUMB_ATLAS_H; td.MipLevels = 1; td.ArraySize = 1;
+        td.Format = DXGI_FORMAT_B8G8R8A8_UNORM; td.SampleDesc.Count = 1; td.Usage = D3D11_USAGE_DEFAULT;
+        td.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+        if (FAILED(d3d_dev()->CreateTexture2D(&td, nullptr, &thumb_tex)) ||
+            FAILED(d3d_dev()->CreateShaderResourceView(thumb_tex, nullptr, &thumb_srv))) { rel(thumb_tex); return; }
+        thumb_dirty = 1;
+    }
+    if (thumb_dirty) {
+        d3d_ctx()->UpdateSubresource(thumb_tex, 0, nullptr, thumb_px.data(), THUMB_ATLAS_W * 4, 0);
+        thumb_dirty = 0;
+    }
 }
 
 static int utf8_next(const char** p) {
@@ -434,7 +625,8 @@ int ui_d3d_failed(void) { return g_ui_failed; }
 
 static const char k_ui_shader[] =
     "cbuffer C : register(b0) { float2 screen; float2 pad; };\n"
-    "Texture2D<float> atlas : register(t0); SamplerState s0 : register(s0); Texture2D art : register(t1); Texture2D prev : register(t2);\n"
+    "Texture2D<float> atlas : register(t0); SamplerState s0 : register(s0); Texture2D art : register(t1);\n"
+    "Texture2D thumbs : register(t2); Texture2D prev : register(t3);\n"
     "struct VI { float2 pos : POSITION; float2 uv : TEXCOORD0; float4 col : COLOR0; float2 lp : TEXCOORD1;\n"
     "            float2 hs : TEXCOORD2; float4 prm : TEXCOORD3; float4 bcol : COLOR1; };\n"
     "struct VO { float4 pos : SV_Position; float2 uv : TEXCOORD0; float4 col : COLOR0; float2 lp : TEXCOORD1;\n"
@@ -444,8 +636,13 @@ static const char k_ui_shader[] =
     "float sdbox(float2 p, float2 b, float r) { float2 q = abs(p) - b + r; return length(max(q, 0)) + min(max(q.x, q.y), 0) - r; }\n"
     "float4 ps(VO i) : SV_Target {\n"
     "  if (i.prm.w > 0.5 && i.prm.w < 1.5) { float a = atlas.Sample(s0, i.uv) * i.col.a; return float4(i.col.rgb * a, a); }\n"
+    "  if (i.prm.w > 5.5) { float d6 = sdbox(i.lp, i.hs, 0); float cv6 = (1 - smoothstep(-0.7, 0.7, d6)) * i.col.a;\n"
+    "    return float4(prev.Sample(s0, i.uv).rgb * cv6, cv6); }\n"
+    "  if (i.prm.w > 3.5 && i.prm.w < 4.5) { float d4 = sdbox(i.lp, i.hs, 0); float cv = 1 - smoothstep(-0.7, 0.7, d4);\n"
+    "    float4 t = art.Sample(s0, i.uv); float L = dot(t.rgb / max(t.a, 0.0001), float3(0.299, 0.587, 0.114));\n"
+    "    float a4 = cv * i.col.a * t.a; return float4(lerp(i.col.rgb, i.bcol.rgb, saturate(L * 1.15)) * a4, a4); }\n"
     "  if (i.prm.w > 1.5) { float d2 = sdbox(i.lp, i.hs, i.prm.x); float cov = 1 - smoothstep(-0.7, 0.7, d2);\n"
-    "    float4 t = i.prm.w > 2.5 ? prev.Sample(s0, i.uv) : art.Sample(s0, i.uv); float a = cov * i.col.a; return t * a; }\n"
+    "    float4 t = i.prm.w > 4.5 ? prev.Sample(s0, i.uv) : i.prm.w > 2.5 ? thumbs.Sample(s0, i.uv) : art.Sample(s0, i.uv); float a = cov * i.col.a; return t * a; }\n"
     "  float d = sdbox(i.lp, i.hs, i.prm.x);\n"
     "  float aa = max(i.prm.z, 0.7);\n"
     "  float cover = 1 - smoothstep(-aa, aa, d);\n"
@@ -504,6 +701,7 @@ static int ui_init_gpu() {
 void ui_d3d_release(void) {
     rel(uvs); rel(ups); rel(ulayout); rel(ubuf); rel(ucb); rel(ublend); rel(usamp);
     rel(atlas_srv); rel(atlas_tex);
+    rel(thumb_srv); rel(thumb_tex);
     for (ArtTex& t : arts) { rel(t.srv); rel(t.tex); }
     for (auto& kv : prevs) { rel(kv.second.srv); rel(kv.second.tex); }
     prevs.clear();
@@ -525,7 +723,9 @@ void ui_d3d_render(int w, int h) {
     g_scale = scale; g_ox = 0; g_oy = 0;
     uv_n = 0;
     prev_srv = nullptr;
+    g_prev_drawn_w = g_prev_drawn_h = 0;
     ui_draw((float)w / scale, 1080.0f, g_ui_fps);
+    g_prev_w = g_prev_drawn_w; g_prev_h = g_prev_drawn_h;     // (for the next frame's picture)
     if (!uv_n) return;
     ID3D11DeviceContext* ctx = d3d_ctx();
     if (uv_n > ubuf_cap) {
@@ -555,10 +755,13 @@ void ui_d3d_render(int w, int h) {
     ctx->VSSetShader(uvs, nullptr, 0);
     ctx->PSSetShader(ups, nullptr, 0);
     ctx->VSSetConstantBuffers(0, 1, &ucb);
-    ID3D11ShaderResourceView* srvs[3] = {atlas_srv, art_srv, prev_srv};
-    ctx->PSSetShaderResources(0, 3, srvs);
+    thumb_upload();
+    ID3D11ShaderResourceView* srvs[4] = {atlas_srv, art_srv, thumb_srv, prev_srv ? prev_srv : d3d_preview_srv()};   // (a widescreen preview or the filter card: never both)
+    ctx->PSSetShaderResources(0, 4, srvs);
     ctx->PSSetSamplers(0, 1, &usamp);
     ctx->OMSetBlendState(ublend, nullptr, 0xFFFFFFFF);
     ctx->Draw((UINT)uv_n, 0);
     ctx->OMSetBlendState(nullptr, nullptr, 0xFFFFFFFF);
+    ID3D11ShaderResourceView* none[4] = {};
+    ctx->PSSetShaderResources(0, 4, none);         // (the preview's picture is drawn into next frame)
 }

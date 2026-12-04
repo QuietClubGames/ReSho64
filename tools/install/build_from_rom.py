@@ -37,7 +37,7 @@ sys.path.insert(0, HERE)
 import product  # noqa: E402
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # no console windows flashing up under Setup
-LIBS = ["user32", "gdi32", "winmm", "d3d11", "dxgi", "ole32", "ws2_32", "shell32"]
+LIBS = ["user32", "gdi32", "winmm", "d3d11", "dxgi", "ole32", "ws2_32", "shell32", "advapi32"]
 RUNTIME_SUBDIRS = ["iomcu", "audiocpu", "frontend"]      # I/O board MCU, sound CPU, PC front end
 
 # What the game reads at run time: (file name, size, CRC-32). Samurai Shodown 64 (MAME "sams64") and
@@ -366,7 +366,9 @@ def link(build, clangxx, objs, exe):
         for o in objs:
             f.write('"' + o.replace("\\", "/") + '"\n')
     # -static: the C++ runtime goes into the exe (no DLLs to ship); -mwindows: no console window
-    run([clangxx, "-O2", "-static", "-mwindows", "@" + rsp, "-o", exe] + ["-l" + l for l in LIBS], build,
+    # --disable-dynamicbase: the program loads at the same address every run, so save state files made in one
+    # run load in the next (runtime/savefile.cpp)
+    run([clangxx, "-O2", "-static", "-mwindows", "-Wl,--disable-dynamicbase", "@" + rsp, "-o", exe] + ["-l" + l for l in LIBS], build,
         "Linking the game")
 
 
@@ -376,7 +378,7 @@ def check_dest(dest):
     left. Anything else (someone's MAME folder, say) is refused."""
     if not os.path.isdir(dest) or os.path.isfile(os.path.join(dest, product.EXE)):
         return
-    ours = {"setup.log"}
+    ours = {"setup.log", "settings.ini", "controls.ini", "nvram.bin", "saves"}   # (what uninstalling keeps)
     if os.path.isfile(os.path.join(dest, SCRATCH, SCRATCH_MARK)):
         ours.add(SCRATCH.lower())
     others = [n for n in os.listdir(dest) if n.lower() not in ours]

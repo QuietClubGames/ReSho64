@@ -3,6 +3,7 @@
 // O. Galibert; original work by David Haywood, Angelo Salese, ElSemi).
 #pragma once
 #include <stdint.h>
+#include <cstring>
 #include <functional>
 #include <vector>
 
@@ -54,6 +55,16 @@ private:
     std::vector<uint8_t> m_ram;     // 128 KB sample RAM ("l6028" space)
 public:
     std::vector<uint8_t>& state_ram() { return m_ram; }   // for save states (sound.cpp)
+    // Save states (sound.cpp): after the object's bytes were put back from a state, which may come from another
+    // run of the program (a save file), give it back this run's sample ROM and RAM buffers and its DMA callback.
+    // `before` holds the object's bytes from just before the load.
+    void keep_buffers(const void* before) {
+        const L7A1045* b = (const L7A1045*)before;
+        memcpy((void*)&m_rom, (const void*)&b->m_rom, sizeof m_rom);
+        memcpy((void*)&m_ram, (const void*)&b->m_ram, sizeof m_ram);
+        memcpy((void*)&drq_handler, (const void*)&b->drq_handler, sizeof drq_handler);
+    }
+    const std::vector<uint8_t>& rom() const { return m_rom; }   // for the probe (probe.h)
 private:
 
     uint16_t ram_word(uint32_t byteaddr) const;

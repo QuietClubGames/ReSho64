@@ -446,7 +446,7 @@ static int uninstall(const wchar_t *dir, int quiet, int purge) {
     if (!quiet && MessageBoxW(NULL, L"Remove " P_PRODUCT L" from this PC?", P_PRODUCT, MB_YESNO | MB_ICONQUESTION) != IDYES)
         return 1;
     int saves = quiet ? purge :
-                MessageBoxW(NULL, L"Also delete your settings, controls and the game's saved settings and scores?\n\n"
+                MessageBoxW(NULL, L"Also delete your settings, controls, save states and the game's saved settings and scores?\n\n"
                                   L"Choose No to keep them for next time.",
                             P_PRODUCT, MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES;
     static const wchar_t *files[] = {P_EXE, L"setup.log", L"sams64.log", L"sams64.old.log", L"nvram.bin.tmp",
@@ -469,6 +469,7 @@ static int uninstall(const wchar_t *dir, int quiet, int purge) {
         delete_in(dir, L"settings.ini");
         delete_in(dir, L"controls.ini");
         delete_in(dir, L"nvram.bin");
+        delete_tree(dir, L"saves");          /* the save states (slot1.state ... undo.state) */
     }
     remove_shortcut(CSIDL_DESKTOPDIRECTORY, dir);
     remove_shortcut(CSIDL_PROGRAMS, dir);

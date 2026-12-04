@@ -357,7 +357,14 @@ extern "C" void sound_report(void) {
 void sound_state(StateIO& io) {
     g_cpu.state_prepare();
     io.raw(&g_cpu, sizeof g_cpu);
-    io.raw(&g_dsp, sizeof g_dsp);
+    if (io.saving) io.raw(&g_dsp, sizeof g_dsp);
+    else {   // the state's bytes, but this run's sample buffers (a save file can come from another run)
+        alignas(L7A1045) static uint8_t before[sizeof g_dsp];
+        memcpy(before, (const void*)&g_dsp, sizeof g_dsp);
+        io.raw(&g_dsp, sizeof g_dsp);
+        g_dsp.keep_buffers(before);
+        if (!getenv("SAMS64_V53_CALLBACKS")) g_cpu.set_fast_memory(g_soundram, m_bank, 0x1FFFFF);   // (this run's)
+    }
     io.raw(g_dsp.state_ram().data(), g_dsp.state_ram().size());
     io.pod(g_enabled); io.pod(g_running); io.pod(m_bank); io.pod(main_latch); io.pod(sound_latch);
     io.pod(g_last_tick); io.pod(g_cycle_remainder); io.pod(g_cpu_cycles);
