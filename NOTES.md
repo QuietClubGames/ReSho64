@@ -991,3 +991,36 @@ Asked for by the owner (relayed by the ReFury session), from ReFury's `D:\Recomp
   not under the rows; the help line says "on the left". Two steps and Quick are as in 0.1.3.
 - Checked: fresh settings and an old `menu_style = 0` settings.ini both open in Tabs. Clicking a band tab and the
   switch halves works.
+
+
+## From the GitHub issues (2026-12-05; TRACKER 6a, 6b, 6d)
+
+- **Hanzo's stage intro (ReSho64 #2, 6d).** The shuriken thrown at the camera are sprites in priority group 4
+  (tiles 0x43Cxxx / 0x43Dxxx, palette 0x0C), which MAME's mixing (and ours, copied from it) draws behind the 3D,
+  so the stage covered them; on the arcade they fly in front. They are the only group-4 sprites with a near depth
+  (0x79E): the fight effects in group 4 use 0x100-0x18E and the select screen 0x3C (surveyed over a whole
+  Kazuki v Hanzo match, frames 300-9000). `draw_sprites_buffer` now draws a group-4 sprite with depth 0x700 or
+  more as group 3, the lowest group in front of the 3D. Checked headless (Kazuki v Hanzo, `SAMS64_POKE` 8006A863=06,
+  8006A867=05, frames 2620-2700): the four stars now stick in front of the wall. Not compared with a real board.
+- **Game buttons in the menu (ReSho64 #3, 6a; System page, `menu_game_buttons`, on by default).** The same design
+  as ReFury's (its NOTES "2026-12-05: Shared buttons and Game buttons in the menu"), plus the numbered-button rule below:
+  - A key or button does one thing only. One that already has a job in the open menu keeps it: the arrows, Enter,
+    Space, Esc, Backspace, Tab, F5, S, Delete, Q, E, PgUp, PgDn, P (`menu_fixed_key` in fe_menu_host.cpp), and an
+    Xbox-layout controller's D-pad, A B X Y, LB RB, Start, Back.
+  - Any other key or button that is on a player's game control (either player) does that control's menu job:
+    stick = move (with key repeat), A = choose, B = back, C / D = previous / next tab, Start = back to the game,
+    coin = nothing. Keys come through the key queue (`bind_key_game_control`); controller buttons are read each
+    frame per player with their own layout (`bind_pad_game_controls`), and one already held when the menu opens
+    is not a press.
+  - A DirectInput controller's numbered buttons are the exception: their fixed jobs (1 choose, 2 back, 5 / 6 tabs)
+    were a guess, so a numbered button on a game control does the game control's job instead.
+  - With the default keys: Z choose, X back, C / V tabs, 1 back to the game (player 2: A choose, W next tab; S
+    stays "save here", Q stays the previous tab).
+  - Checked in a hidden window with the default keys: V, V, C changed the tabs, the down arrow moved, Z switched
+    Mute, X closed the menu. Not tried with a real controller or arcade encoder.
+- **Start / Insert coin keys (6b).** Already there: Controls > Show: Cabinet, sticks... has Start and Insert coin, for
+  the player chosen in the Player row. A key is stored as the key Windows reports when it's pressed (its virtual
+  key: the letter printed on it on any layout, the digit for the top row), so any keyboard layout works; the defaults
+  are QWERTY-placed. Reserved: Esc, Tab, F2, F9, F11, 9, the Windows keys.
+- **6c (ReFury's "Shared buttons").** ReSho 64 has no one-press extras (no step or macro buttons: each control is one
+  cabinet button, and a button on two controls presses both on purpose), so there is no clash and no Shared buttons option.

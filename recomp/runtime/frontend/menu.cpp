@@ -271,6 +271,8 @@ static int get_menu_style(void) { return g_settings.menu_style; }
 static void set_menu_style(int v) { g_settings.menu_style = v; g_focus = 1; H->settings_changed(); }
 static int get_menu_mouse(void) { return g_settings.menu_mouse; }
 static void set_menu_mouse(int v) { g_settings.menu_mouse = v; H->settings_changed(); }
+static int get_menu_game(void) { return g_settings.menu_game_buttons; }
+static void set_menu_game(int v) { g_settings.menu_game_buttons = v; H->settings_changed(); }
 static void act_reset_binds(void) { H->reset_bindings(); ui_toast("Keys and buttons restored to the defaults"); }
 static const char* info_controllers(void) { return ""; }    // drawn as two status badges
 static const char* info_save(void) { return H->save_memory_info(); }
@@ -416,6 +418,7 @@ static const Item k_system[] = {
     TOGGLE_EN("Pause in the background", "The game stands still while another window is in front, and carries on when you come back. Not during online play.", get_bg_pause, set_bg_pause, offline),
     // this menu
     CHOICE("Menu style", "Two steps: choose a section on the left, A to go in, B to come back. Quick: LB / RB change the section and the settings are chosen straight away. Tabs: as Quick, with the sections as tabs across the top, the preview bigger and the art behind the settings.", get_menu_style, set_menu_style, k_menu_style, nullptr),
+    TOGGLE("Game buttons in the menu", "This menu also works with the stick and buttons you set for the game (handy on an arcade cabinet): A chooses, B goes back, C and D change the tab, Start goes back to the game.", get_menu_game, set_menu_game),
     TOGGLE("Menu mouse", "Shows the mouse pointer while this menu is open: point and click to choose, right click goes back, the wheel scrolls.", get_menu_mouse, set_menu_mouse),
 };
 // Online play (netplay.cpp). Hosting and joining restart the game: both players' machines start from power on

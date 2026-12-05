@@ -224,6 +224,10 @@ behind them, drawn from your ROMs. Up / down choose a setting and left / right (
 | Back to the game | B (an unlisted pad: button 2) or Start | Esc or Tab | Right click |
 | **Peek**: hold to see the game full size | Y | P | Middle button |
 
+The menu also works with the stick and buttons you set for the game in **Controls**, on the keyboard or any
+controller or arcade stick: the stick moves, **A** chooses, **B** goes back, **C** / **D** change the tab and **Start**
+goes back to the game. Handy on an arcade cabinet. Turn it off with **System › Game buttons in the menu**.
+
 On the **Picture** page the top row is a **Display | Widescreen** switch: left / right flip it, down goes into its
 settings and up comes back to it. While a widescreen setting or the screen filter is chosen, a big preview
 picture shows on the left.
@@ -259,7 +263,7 @@ screen filter. (Not on the Save states page, where Y deletes.)
 | **Picture** | A **Display \| Widescreen** switch at the top (in Two steps and Quick: two tabs, switched with LB / RB). **Display:** window / borderless / exclusive full screen, window size, monitor, picture shape (4:3, stretch, whole-number scale, widescreen), enhanced or original graphics, quality (Auto, Low, or a fixed sharpness), screen filter (sharp, smooth, scanlines, CRT, CRT curved: a card beside the page shows it on the paused game), frame pacing, graphics card (changes straight away), frame-rate counter. **Widescreen:** health bars, and how each kind of full-screen picture is shown, each with a preview picture (see [above](#widescreen)) |
 | **Sound** | Volume, mute, **Sound in the background** (on: the sound carries on while another window is in front), **Sound output** (Automatic, or one of your PC's speakers or headphones by name; changes straight away) |
 | **Controls** | Swap controllers, controller schemes, keys and buttons for each player, sticks, dead zone, the save state keys and buttons, restore defaults |
-| **System** | Free play; language / region (Japan, USA, World or Korea; applies after a restart); the arcade operator's settings ([below](#arcade-settings)); the arcade's operator menu; **Pause in the background** (off unless you turn it on: the game stands still while another window is in front); **Menu style** (Tabs, the default; Two steps: the sections down the left, A to go in, B to come back; Quick: the same, with LB / RB changing the section and the settings working straight away); **Menu mouse** (off unless you turn it on: point and click in the menu, right click goes back, the wheel scrolls) |
+| **System** | Free play; language / region (Japan, USA, World or Korea; applies after a restart); the arcade operator's settings ([below](#arcade-settings)); the arcade's operator menu; **Pause in the background** (off unless you turn it on: the game stands still while another window is in front); **Menu style** (Tabs, the default; Two steps: the sections down the left, A to go in, B to come back; Quick: the same, with LB / RB changing the section and the settings working straight away); **Game buttons in the menu** (on unless you turn it off: the menu also works with the stick and buttons you set for the game); **Menu mouse** (off unless you turn it on: point and click in the menu, right click goes back, the wheel scrolls) |
 | **Online** | Experimental. Host a game, join one by address, input delay, this PC's address, leave |
 | **Quit** | A small box: **Back to the game** (chosen first, so a stray press does nothing), **Restart game**, **Quit to desktop** |
 

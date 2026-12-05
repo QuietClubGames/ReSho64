@@ -35,6 +35,7 @@ struct Settings {
     int bg_pause;         // 1 = the game stops while another window is in front (not online, not in test runs)
     int menu_style;       // the pause menu: 0 two steps (choose a section, A to go in, B back), 1 quick (LB / RB sections, rows at once), 2 tabs (as quick, with the sections as tabs across the top)
     int menu_mouse;       // 1 = the pointer shows over the open pause menu and works it
+    int menu_game_buttons;  // 1 = the open menu also answers to the players' own game controls (stick, A choose, B back, C / D tabs)
     int region;           // REGION_*: which BIOS the board boots with (the game's language); applies after restart
     int online_delay;     // online play: frames between pressing a button and the game seeing it (the host's is used)
     int online_port;      // online play: the UDP port a hosted game listens on

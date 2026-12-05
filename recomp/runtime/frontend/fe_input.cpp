@@ -999,6 +999,37 @@ void bind_set_swap(int on) { g_swap = on ? 1 : 0; bind_save(); }
 // Xbox controller in the Standard scheme, Back + Start).
 uint64_t bind_menu_start_bits(void) { return layout(0).pad[FB_START] | layout(1).pad[FB_START]; }
 uint64_t bind_menu_coin_bits(void) { return layout(0).pad[FB_COIN] | layout(1).pad[FB_COIN]; }
+
+// The open menu on the players' own game controls (System > Game buttons in the menu; TRACKER 6a, ReSho64 issue #3,
+// for arcade cabinets). A key or button does one thing only: one that already has a job in the menu (the arrows,
+// Enter, Esc, Q / E..., and an Xbox-layout controller's named buttons and D-pad) keeps it; any other one that is
+// on a game control does that control's menu job. A DirectInput controller's numbered buttons are the exception:
+// their fixed jobs (1 choose, 2 back, 5 / 6 tabs) are only a guess, so a numbered button on a game control
+// does the game control's job instead.
+int bind_key_game_control(int vk) {
+    if (vk <= 0) return -1;
+    for (int pl = 0; pl < 2; pl++)
+        for (int t = 0; t < FB_COUNT; t++) if (g_b.key[pl][t] == vk) return t;
+    return -1;
+}
+unsigned bind_pad_game_controls(uint64_t* numbered) {
+    const uint64_t named = k_dpad_mask | SRC_BIT(SRC_START) | SRC_BIT(SRC_BACK) | SRC_BIT(SRC_LB) | SRC_BIT(SRC_RB) |
+                           SRC_BIT(SRC_A) | SRC_BIT(SRC_B) | SRC_BIT(SRC_X) | SRC_BIT(SRC_Y);
+    unsigned m = 0;
+    uint64_t used = 0;
+    for (int pl = 0; pl < 2; pl++) {
+        const PadRaw* p = player_pad(pl);
+        if (!p) continue;
+        const uint64_t held = held_sources(p) & ~named;
+        const PadLayout& L = layout(pl);
+        for (int t = 0; t < FB_COUNT; t++) {
+            used |= L.pad[t];
+            if (held & L.pad[t]) m |= 1u << t;
+        }
+    }
+    if (numbered) *numbered = used & ~k_xbox_mask;
+    return m;
+}
 void bind_set_scheme(int player, int v) {
     g_b.scheme[player & 1] = v < 0 || v >= SCHEME_COUNT ? SCHEME_STANDARD : v;
     bind_save();

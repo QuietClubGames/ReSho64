@@ -647,7 +647,12 @@ void draw_sprites_buffer(int hud_shift = 0) {
         ypos = sext(ypos, 10);
 
         const bool blend = s[4] & 0x00800000;
-        const u16 group = (s[4] & 0x00700000) >> 8;
+        u16 group = (s[4] & 0x00700000) >> 8;
+        // Hanzo's stage intro (ReSho64 issue #2): the shuriken thrown at the camera are group-4 sprites, which
+        // MAME's mixing puts behind the 3D (the stage); on the arcade they fly in front of it. They are the only
+        // group-4 sprites with a near depth (0x79E; the fight effects in group 4 use 0x100-0x18E, the select
+        // screen 0x3C), so a group-4 sprite that near is drawn as group 3, the lowest one in front of the 3D.
+        if (group == 0x4000 && ((s[2] >> 16) & 0x7ff) >= 0x700) group = 0x3000;
         const bool checkerboard = s[4] & 0x04000000;
         // (A stippled sprite, such as the white flash over a rage gauge, is left as the arcade draws it. Turning
         //  it into a 50% blend for the enhanced renderer was tried: the flash then covers the gauge under it

@@ -235,6 +235,17 @@ static void toggle_fullscreen(void) {
              g_settings.display_mode == DISPLAY_EXCLUSIVE ? "Exclusive full screen" : "Borderless full screen");
 }
 
+// The keys that have a job of their own in the open menu: they keep it with Game buttons in the menu on, even when
+// one is also a game key (bind_key_game_control), so a key never does two things.
+static bool menu_fixed_key(int vk) {
+    switch (vk) {
+    case VK_UP: case VK_DOWN: case VK_LEFT: case VK_RIGHT: case VK_RETURN: case VK_SPACE: case VK_ESCAPE: case VK_BACK:
+    case VK_TAB: case VK_F5: case 'S': case VK_DELETE: case 'Q': case VK_PRIOR: case 'E': case VK_NEXT: case 'P':
+        return true;
+    }
+    return false;
+}
+
 static void keyboard(void) {
     int k;
     while ((k = video_pop_key()) != 0) {
@@ -282,6 +293,24 @@ static void keyboard(void) {
             else if (vk == VK_OEM_MINUS || vk == VK_SUBTRACT) ui_text_input('-');
             else if (vk == VK_OEM_1 && shift) ui_text_input(':');
             continue;
+        }
+        // Game buttons in the menu (System): a game key with no menu job of its own does its game control's job
+        if (g_settings.menu_game_buttons && !menu_fixed_key(vk)) {
+            const int t = bind_key_game_control(vk);
+            if (t >= 0) {
+                switch (t) {
+                case FB_UP: ui_key(UI_UP, UI_DEV_KEYBOARD); break;
+                case FB_DOWN: ui_key(UI_DOWN, UI_DEV_KEYBOARD); break;
+                case FB_LEFT: ui_key(UI_LEFT, UI_DEV_KEYBOARD); break;
+                case FB_RIGHT: ui_key(UI_RIGHT, UI_DEV_KEYBOARD); break;
+                case FB_B1: if (!repeat) ui_key(UI_OK, UI_DEV_KEYBOARD); break;
+                case FB_B2: if (!repeat) ui_key(UI_BACK, UI_DEV_KEYBOARD); break;
+                case FB_B3: ui_key(UI_PREV_TAB, UI_DEV_KEYBOARD); break;
+                case FB_B4: ui_key(UI_NEXT_TAB, UI_DEV_KEYBOARD); break;
+                case FB_START: if (!repeat) ui_key(UI_CLOSE, UI_DEV_KEYBOARD); break;
+                }
+                continue;                              // (coin: nothing)
+            }
         }
         switch (vk) {
         case VK_UP: ui_key(UI_UP, UI_DEV_KEYBOARD); break;
@@ -404,12 +433,25 @@ static void controller(float dt) {
     }
     if (!(held & (back_bit | start_bit))) g_combo_latched = false;
 
+    // Game buttons in the menu (System): the game controls held on the players' buttons that have no menu job of
+    // their own (bind_pad_game_controls). Kept up to date while the menu is shut, so a button already held when it
+    // opens isn't a press.
+    static unsigned prev_game;
+    uint64_t numbered = 0;
+    const unsigned game = g_settings.menu_game_buttons ? bind_pad_game_controls(&numbered) : 0;
+    const unsigned game_pressed = game & ~prev_game;
+    prev_game = game;
     if (ui_menu_visible() && ui_menu_wants_pause() && !g_combo_latched) {
-        // other controllers: button 1 OK, 2 back, 5 and 6 the tabs
-        if (pressed & (SRC_BIT(SRC_A) | SRC_J(1))) ui_key(UI_OK, UI_DEV_PAD);
-        if (pressed & (SRC_BIT(SRC_B) | SRC_J(2))) ui_key(UI_BACK, UI_DEV_PAD);
-        if (pressed & (SRC_BIT(SRC_LB) | SRC_J(5))) ui_key(UI_PREV_TAB, UI_DEV_PAD);
-        if (pressed & (SRC_BIT(SRC_RB) | SRC_J(6))) ui_key(UI_NEXT_TAB, UI_DEV_PAD);
+        // other controllers: button 1 OK, 2 back, 5 and 6 the tabs (unless that button is on a game control)
+        const uint64_t j = ~numbered;
+        if (pressed & (SRC_BIT(SRC_A) | (SRC_J(1) & j))) ui_key(UI_OK, UI_DEV_PAD);
+        if (pressed & (SRC_BIT(SRC_B) | (SRC_J(2) & j))) ui_key(UI_BACK, UI_DEV_PAD);
+        if (pressed & (SRC_BIT(SRC_LB) | (SRC_J(5) & j))) ui_key(UI_PREV_TAB, UI_DEV_PAD);
+        if (pressed & (SRC_BIT(SRC_RB) | (SRC_J(6) & j))) ui_key(UI_NEXT_TAB, UI_DEV_PAD);
+        if (game_pressed & (1u << FB_B1)) ui_key(UI_OK, UI_DEV_PAD);
+        if (game_pressed & (1u << FB_B2)) ui_key(UI_BACK, UI_DEV_PAD);
+        if (game_pressed & (1u << FB_B3)) ui_key(UI_PREV_TAB, UI_DEV_PAD);
+        if (game_pressed & (1u << FB_B4)) ui_key(UI_NEXT_TAB, UI_DEV_PAD);
         if (pressed & SRC_BIT(SRC_X)) ui_key(UI_X, UI_DEV_PAD);
         if (pressed & SRC_BIT(SRC_Y)) ui_key(UI_Y, UI_DEV_PAD);
         if ((pressed & start_bit) && !(held & back_bit)) ui_key(UI_CLOSE, UI_DEV_PAD);
@@ -419,6 +461,10 @@ static void controller(float dt) {
         if (held & SRC_BIT(SRC_DDOWN)) dir |= 2;
         if (held & SRC_BIT(SRC_DLEFT)) dir |= 4;
         if (held & SRC_BIT(SRC_DRIGHT)) dir |= 8;
+        if (game & (1u << FB_UP)) dir |= 1;
+        if (game & (1u << FB_DOWN)) dir |= 2;
+        if (game & (1u << FB_LEFT)) dir |= 4;
+        if (game & (1u << FB_RIGHT)) dir |= 8;
         int fire = 0;
         if (dir != g_prev_dir) { fire = dir != 0; g_dir_timer = 0.38f; }
         else if (dir) { g_dir_timer -= dt; if (g_dir_timer <= 0) { fire = 1; g_dir_timer = 0.085f; } }

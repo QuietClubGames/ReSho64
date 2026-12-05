@@ -24,6 +24,7 @@ void settings_defaults(Settings* s) {
     s->bg_sound = 1;               // as before: the sound carries on behind other windows
     s->bg_pause = 0;               // off: the owner does not want the game stopping by itself (System page to turn on)
     s->region = REGION_USA;        // English by default; Japanese stays selectable
+    s->menu_game_buttons = 1;      // the owner's promise on ReSho64 issue #3 (arcade cabinets)
     s->menu_style = 2;             // Tabs: the owner's choice (2026-12-04)
     s->save_slot = 1;
     s->online_delay = 2;
@@ -72,6 +73,7 @@ static const struct { const char* key; size_t ofs; int lo, hi; } k_fields[] = {
     // (renamed from "menu_style" when Tabs became the default: an old install's saved Two steps is passed over once)
     {"pause_menu_style", offsetof(Settings, menu_style), 0, 2},
     {"menu_mouse", offsetof(Settings, menu_mouse), 0, 1},
+    {"menu_game_buttons", offsetof(Settings, menu_game_buttons), 0, 1},
     {"save_slot", offsetof(Settings, save_slot), 1, 8},
     {"online_delay", offsetof(Settings, online_delay), 0, 6},
     {"online_port", offsetof(Settings, online_port), 1024, 65535},
