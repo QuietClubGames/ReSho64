@@ -307,7 +307,7 @@ static void keyboard(void) {
                 case FB_B2: if (!repeat) ui_key(UI_BACK, UI_DEV_KEYBOARD); break;
                 case FB_B3: ui_key(UI_PREV_TAB, UI_DEV_KEYBOARD); break;
                 case FB_B4: ui_key(UI_NEXT_TAB, UI_DEV_KEYBOARD); break;
-                case FB_START: if (!repeat) ui_key(UI_CLOSE, UI_DEV_KEYBOARD); break;
+                case FB_START: if (!repeat && !bind_key_coin_held()) ui_key(UI_CLOSE, UI_DEV_KEYBOARD); break;   // with coin: the chord
                 }
                 continue;                              // (coin: nothing)
             }
@@ -483,6 +483,10 @@ static void controller(float dt) {
 
 void menu_host_frame(float dt) {
     keyboard();
+    if (bind_take_menu_chord() && !(ui_menu_visible() && ui_menu_wants_pause())) {   // Coin + Start (fe_input.cpp)
+        fe_log("Coin + Start: menu (game frame %u)", hw_frame_number());
+        menu_toggle(UI_DEV_KEYBOARD);
+    }
     {   // the mouse over the open menu (Menu mouse; fe_window.cpp queues it with the keys)
         int ev;
         float x, y;

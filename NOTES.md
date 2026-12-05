@@ -1024,3 +1024,16 @@ Asked for by the owner (relayed by the ReFury session), from ReFury's `D:\Recomp
   are QWERTY-placed. Reserved: Esc, Tab, F2, F9, F11, 9, the Windows keys.
 - **6c (ReFury's "Shared buttons").** ReSho 64 has no one-press extras (no step or macro buttons: each control is one
   cabinet button, and a button on two controls presses both on purpose), so there is no clash and no Shared buttons option.
+
+## Coin + Start on the keyboard opens the menu (2026-12-05; TRACKER 6h, as in ReFury)
+- For cabinets whose encoders send only the game keys. fe_input.cpp coin_start_chord(), run per player on the
+  keyboard keys before the pad bits (pads already have Back + Start): the coin key reaches the game when it is let
+  go (3-frame pulse) unless Start came while it was down; Start is kept from the game while the coin key is down;
+  both down = bind_take_menu_chord() request, both hidden until both are let go. menu_host_frame opens the menu
+  (logs "Coin + Start: menu (game frame N)"). With Game buttons in the menu on, a Start key-down while a coin key
+  is held doesn't close the menu (so the chord's own Start can't shut what it just opened).
+- Test hook: SAMS64_TEST_HOLD names "k1coin", "k2start" (k + player + control) hold that player's keyboard key
+  before the chord check (the plain names still go in after, as a pad would).
+- Tested hidden, free play poked off and credits shown: coin alone P1 then P2 (credits 0, 1, 2); P1 coin then
+  start and P2 start then coin (menu opened at game frames 1816 / 2011, no credit, no game started, Esc closed it),
+  then a lone coin still gave a credit. Not tried on a real keyboard or cabinet.

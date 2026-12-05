@@ -1191,6 +1191,54 @@ static void pad_bits(const PadLayout& L, uint64_t held, const int16_t sx[2], con
         if (L.stick[s] == ROLE_STICK) stick_bits(sx[s], sy[s], b);
 }
 
+// Coin + Start on the keyboard opens the menu (TRACKER 6h, as in ReFury: arcade cabinets, whose encoders send the
+// game keys and no Esc or Tab). So the coin key reaches the game when it is let go (a few frames, as Back alone
+// on a pad), unless Start came with it; Start goes through as usual, except while the coin key is down. When
+// both are down menu_host takes the request, and the game sees neither until both are let go.
+static bool g_menu_chord_request;
+bool bind_take_menu_chord(void) { const bool r = g_menu_chord_request; g_menu_chord_request = false; return r; }
+bool bind_key_coin_held(void) { return key(g_b.key[0][FB_COIN]) || key(g_b.key[1][FB_COIN]); }
+static void coin_start_chord(int pl, bool* raw) {
+    static bool coin_down[2], used[2], latched[2];
+    static int pulse[2];
+    const bool coin = raw[FB_COIN], start = raw[FB_START];
+    raw[FB_COIN] = false;
+    if (latched[pl]) {                                   // after the menu opened: nothing until both are let go
+        if (!coin && !start) latched[pl] = false;
+        raw[FB_START] = false;
+        coin_down[pl] = coin;
+        return;
+    }
+    if (coin && start) {
+        g_menu_chord_request = latched[pl] = used[pl] = true;
+        raw[FB_START] = false;
+        coin_down[pl] = true;
+        pulse[pl] = 0;
+        return;
+    }
+    if (coin) { if (!coin_down[pl]) used[pl] = false; coin_down[pl] = true; raw[FB_START] = false; }
+    else if (coin_down[pl]) { coin_down[pl] = false; if (!used[pl]) pulse[pl] = 3; }   // the game counts the press
+    if (pulse[pl] > 0) { pulse[pl]--; raw[FB_COIN] = true; }
+}
+
+// Tests: in SAMS64_TEST_HOLD, "k1coin", "k2start" and the like hold that player's keyboard key for that control
+// (before the Coin + Start check above, unlike the names test_hold takes).
+static void test_key_hold(bool raw[2][FB_COUNT]) {
+    static const char* spec = getenv("SAMS64_TEST_HOLD");
+    if (!spec) return;
+    const unsigned frame = hw_frame_number();
+    for (const char* p = spec; *p;) {
+        unsigned f0 = 0, f1 = 0;
+        char name[16] = {0};
+        if (sscanf(p, "%u-%u:k%15[a-z0-9]", &f0, &f1, name) == 3 && frame >= f0 && frame < f1 &&
+            (name[0] == '1' || name[0] == '2'))
+            for (int i = 0; i < FB_COUNT; i++) if (!strcmp(name + 1, k_fb_names[i])) raw[name[0] - '1'][i] = true;
+        const char* c = strchr(p, ',');
+        if (!c) break;
+        p = c + 1;
+    }
+}
+
 void fe_read_host(bool p[2][10], bool* service, bool* test) {
     if (!fe_window_active()) pad_poll();       // headless: nobody else polls the controllers
     *service = *test = false;
@@ -1204,6 +1252,8 @@ void fe_read_host(bool p[2][10], bool* service, bool* test) {
             *service = key('9');
             *test = key(VK_F2);
         }
+        test_key_hold(raw);
+        for (int pl = 0; pl < 2; pl++) coin_start_chord(pl, raw[pl]);
         for (int pl = 0; pl < 2; pl++) {
             const PadRaw* pad = player_pad(pl);
             int16_t sx[2] = {pad ? pad->lx : (int16_t)0, pad ? pad->rx : (int16_t)0};

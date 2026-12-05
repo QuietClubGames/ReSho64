@@ -223,10 +223,13 @@ behind them, drawn from your ROMs. Up / down choose a setting and left / right (
 | Change it | Left / right, or A (an unlisted pad: button 1) | Left / right, or Enter | Left click (on a value's arrows to change it) |
 | Back to the game | B (an unlisted pad: button 2) or Start | Esc or Tab | Right click |
 | **Peek**: hold to see the game full size | Y | P | Middle button |
+| Arcade cabinet: open the menu | Coin + Start | Coin + Start (the keys you set for them) | |
 
 The menu also works with the stick and buttons you set for the game in **Controls**, on the keyboard or any
 controller or arcade stick: the stick moves, **A** chooses, **B** goes back, **C** / **D** change the tab and **Start**
 goes back to the game. Handy on an arcade cabinet. Turn it off with **System › Game buttons in the menu**.
+On the keyboard, a player's **Coin + Start** pressed together opens the menu too (a cabinet's encoder may send
+no Esc or Tab); the coin key on its own still adds a credit when you let go of it.
 
 On the **Picture** page the top row is a **Display | Widescreen** switch: left / right flip it, down goes into its
 settings and up comes back to it. While a widescreen setting or the screen filter is chosen, a big preview

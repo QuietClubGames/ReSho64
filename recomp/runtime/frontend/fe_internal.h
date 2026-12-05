@@ -102,6 +102,8 @@ uint64_t pad_held_all(void);               // SRC_* bits held on any connected p
 int  pad_stick_dir(void);                  // left stick on any pad: bit0 up, 1 down, 2 left, 3 right
 uint64_t bind_menu_start_bits(void);       // the controller buttons on either player's Start / coin: held
 uint64_t bind_menu_coin_bits(void);        //   together, they open the menu (like Back + Start)
+bool bind_take_menu_chord(void);           // Coin + Start was pressed on the keyboard: open the menu
+bool bind_key_coin_held(void);             // a player's coin key is down (its Start is then the chord's)
 // System > Game buttons in the menu: which of the game's controls (FB_*) a key is on for either player (-1: none),
 // and the FB_* bits the players hold on their controllers' buttons that have no menu job of their own (*numbered:
 // the numbered buttons that are on a game control, which then lose their fixed menu job)
