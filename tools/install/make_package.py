@@ -366,6 +366,9 @@ Setup is not code-signed, so Windows may say "Windows protected your PC": choose
 To update, install a newer version into the same folder: settings, controls and the arcade's save memory
 are kept. To uninstall: Windows Settings > Apps, or Uninstall.exe in the install folder.
 
+Portable: tick Portable (or run Setup.exe /portable) and Setup adds no shortcuts and no Apps & features entry.
+The install folder then holds the whole game, so it can be moved or zipped as one folder. To remove it, delete it.
+
 
 HOW TO PLAY
 -----------
