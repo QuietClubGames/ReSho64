@@ -106,6 +106,12 @@ whatever they are named. `hng64.zip` must include the I/O board file `tmp87ph40a
 > **Run anyway**. If your antivirus blocks `Setup.exe`, that is an automatic guess about new, unsigned
 > programs: allow it in the antivirus's history list and run Setup again.
 
+### Portable
+
+Tick **Portable** in Setup (or run `Setup.exe /portable`) and Setup adds no shortcuts and no "Apps & features"
+entry. The install folder then holds the whole game, with its own settings, saves and logs, so you can move it
+or zip it up as one folder. To remove it, delete the folder.
+
 ### Updating
 
 Download the new `ReSho64-Setup.zip` and install into the same folder as before. Your settings, controls and

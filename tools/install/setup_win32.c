@@ -16,13 +16,14 @@
  *
  * Setup runs files/source/tools/install/build_from_rom.py, shows its "@@progress" lines, writes everything
  * else to <install folder>/setup.log, then adds shortcuts and an "Apps & features" entry (per user, no admin).
+ * With Portable ticked (/portable) it adds neither: the install folder is the whole game and can be moved or zipped.
  * Copied into the install folder as Uninstall.exe it removes the game again.
  *
  * The window: only the three text boxes and the buttons are Windows controls (the buttons and tick boxes are
  * owner-drawn); the labels, hints, progress bar and status line are painted, over a background made once
  * (make_background).
  *
- * Command line (for testing):  /rom=<zip> /bios=<zip> /dest=<folder> /silent /noshortcuts /noregister /shot=<bmp>
+ * Command line (for testing):  /rom=<zip> /bios=<zip> /dest=<folder> /silent /noshortcuts /noregister /portable /shot=<bmp>
  * Uninstall:  /uninstall  (or just running the copy named Uninstall.exe), with /silent for no questions
  * (settings are kept) and /purge to delete the settings and saves as well.
  */
@@ -61,7 +62,7 @@
 #define C_ON_GOLD RGB(0x15, 0x16, 0x1B)
 
 enum { ID_ROM = 100, ID_ROM_BROWSE, ID_DEST, ID_DEST_BROWSE, ID_DESKTOP, ID_STARTMENU, ID_GO, ID_CANCEL, ID_BIOS,
-       ID_BIOS_BROWSE };
+       ID_BIOS_BROWSE, ID_PORTABLE };
 enum { WM_APP_PROGRESS = WM_APP + 1, WM_APP_DONE };
 
 /* layout, in 96-dpi pixels */
@@ -81,7 +82,7 @@ enum { WM_APP_PROGRESS = WM_APP + 1, WM_APP_DONE };
 
 static HINSTANCE g_inst;
 static HWND g_wnd, g_rom, g_dest, g_desktop, g_startmenu, g_go, g_cancel, g_rom_browse, g_dest_browse, g_bios,
-    g_bios_browse;
+    g_bios_browse, g_portable_box;
 static HFONT g_font, g_font_bold, g_font_small, g_font_title, g_font_sub;
 static HBRUSH g_br_bg, g_br_field;
 static HBITMAP g_bg;            /* the whole client area's background */
@@ -93,7 +94,7 @@ static wchar_t g_error[1024], g_done_exe[MAX_PATH], g_log_path[MAX_PATH];
 static wchar_t g_status[1200] = L"Setup makes the game from your ROMs on this PC. It takes a minute or two (longer on an "
                                 L"older PC) and needs about 500 MB of free space.";
 static int g_pct;
-static int g_want_desktop = 1, g_want_startmenu = 1;
+static int g_want_desktop = 1, g_want_startmenu = 1, g_portable;
 static int g_state;     /* 0 = ready, 1 = installing, 2 = finished, 3 = failed */
 static int g_silent, g_no_shortcuts, g_no_register, g_exit_code;
 static wchar_t g_shot[MAX_PATH];
@@ -507,6 +508,17 @@ static void set_status(const wchar_t *text) {
     InvalidateRect(g_wnd, &r, FALSE);
 }
 
+/* Portable: the shortcut boxes do nothing, so they are greyed out while it is ticked. */
+static void update_portable(void) {
+    int idle = g_state == 0 || g_state == 3;
+    EnableWindow(g_portable_box, idle);
+    EnableWindow(g_desktop, idle && !g_portable);
+    EnableWindow(g_startmenu, idle && !g_portable);
+    InvalidateRect(g_portable_box, NULL, FALSE);
+    InvalidateRect(g_desktop, NULL, FALSE);
+    InvalidateRect(g_startmenu, NULL, FALSE);
+}
+
 static void set_state(int st) {
     g_state = st;
     int idle = st == 0 || st == 3;
@@ -516,8 +528,9 @@ static void set_state(int st) {
     EnableWindow(g_bios, idle);
     EnableWindow(g_bios_browse, idle);
     EnableWindow(g_dest_browse, idle);
-    EnableWindow(g_desktop, idle);
-    EnableWindow(g_startmenu, idle);
+    EnableWindow(g_portable_box, idle);
+    EnableWindow(g_desktop, idle && !g_portable);
+    EnableWindow(g_startmenu, idle && !g_portable);
     SetWindowTextW(g_go, st == 2 ? L"Play" : st == 3 ? L"Try again" : L"Install");
     EnableWindow(g_go, st != 1);
     SetWindowTextW(g_cancel, st == 2 ? L"Close" : L"Cancel");
@@ -660,13 +673,15 @@ static void finished(DWORD code) {
     if (code == 0 && g_done_exe[0]) {
         wchar_t dest[MAX_PATH];
         GetWindowTextW(g_dest, dest, MAX_PATH);
-        if (!g_no_shortcuts) {
+        if (!g_no_shortcuts && !g_portable) {
             if (g_want_desktop) make_shortcut(CSIDL_DESKTOPDIRECTORY, g_done_exe, dest);
             if (g_want_startmenu) make_shortcut(CSIDL_PROGRAMS, g_done_exe, dest);
         }
-        if (!g_no_register) register_uninstall(dest, g_done_exe);
+        if (!g_no_register && !g_portable) register_uninstall(dest, g_done_exe);
         g_pct = 100;
-        set_status(L"Installed. Press Play to start (Back + Start or Tab opens the menu in game).");
+        set_status(g_portable
+                   ? L"Installed as a portable copy: this folder is the whole game, so it can be moved or zipped. Press Play to start."
+                   : L"Installed. Press Play to start (Back + Start or Tab opens the menu in game).");
         set_state(2);
         g_exit_code = 0;
     } else {
@@ -711,6 +726,7 @@ static void create_controls(void) {
     g_dest_browse = add(L"BUTTON", L"Browse...", BS_OWNERDRAW | WS_TABSTOP, bx, ROW3_Y + bo, BROWSE_W, FIELD_H, ID_DEST_BROWSE, g_font);
     g_desktop = add(L"BUTTON", L"Desktop shortcut", BS_OWNERDRAW | WS_TABSTOP, COL_X, CHECK_Y, 180, 24, ID_DESKTOP, g_font);
     g_startmenu = add(L"BUTTON", L"Start menu shortcut", BS_OWNERDRAW | WS_TABSTOP, COL_X + 190, CHECK_Y, 200, 24, ID_STARTMENU, g_font);
+    g_portable_box = add(L"BUTTON", L"Portable", BS_OWNERDRAW | WS_TABSTOP, COL_X + 400, CHECK_Y, 140, 24, ID_PORTABLE, g_font);
     g_go = add(L"BUTTON", L"Install", BS_OWNERDRAW | WS_TABSTOP, COL_X + COL_W - 104 - 8 - 104, BUTTON_Y, 104, 34, ID_GO, g_font_bold);
     g_cancel = add(L"BUTTON", L"Cancel", BS_OWNERDRAW | WS_TABSTOP, COL_X + COL_W - 104, BUTTON_Y, 104, 34, ID_CANCEL, g_font);
 }
@@ -743,8 +759,8 @@ static void draw_item(const DRAWITEMSTRUCT *d) {
     FillRect(dc, &r, g_br_bg);
     SetBkMode(dc, TRANSPARENT);
     SelectObject(dc, (HFONT)SendMessageW(d->hwndItem, WM_GETFONT, 0, 0));
-    if (id == ID_DESKTOP || id == ID_STARTMENU) {
-        int on = id == ID_DESKTOP ? g_want_desktop : g_want_startmenu;
+    if (id == ID_DESKTOP || id == ID_STARTMENU || id == ID_PORTABLE) {
+        int on = id == ID_DESKTOP ? g_want_desktop : id == ID_STARTMENU ? g_want_startmenu : g_portable;
         int b = S(18), top = (r.bottom - b) / 2;
         fill_round(dc, 0, top, b, top + b, S(5), on ? (off ? C_GOLD_LO : C_GOLD) : C_FIELD, on ? C_GOLD_LO : (focus ? C_GOLD : C_BORDER));
         if (on) {                                   /* the tick */
@@ -898,6 +914,7 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         case ID_DEST_BROWSE: browse_dest(); break;
         case ID_DESKTOP: g_want_desktop = !g_want_desktop; InvalidateRect(g_desktop, NULL, FALSE); break;
         case ID_STARTMENU: g_want_startmenu = !g_want_startmenu; InvalidateRect(g_startmenu, NULL, FALSE); break;
+        case ID_PORTABLE: g_portable = !g_portable; update_portable(); break;
         case ID_GO:
         case IDOK: go(); break;
         case ID_CANCEL:
@@ -998,6 +1015,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, LPWSTR cmdline, int show) {
         else if (!_wcsicmp(argv[i], L"/silent")) g_silent = 1;
         else if (!_wcsicmp(argv[i], L"/noshortcuts")) g_no_shortcuts = 1;
         else if (!_wcsicmp(argv[i], L"/noregister")) g_no_register = 1;
+        else if (!_wcsicmp(argv[i], L"/portable")) g_portable = 1;
     }
     if (want_uninstall) return uninstall(g_setup_dir, g_silent, purge);
     if (!rom[0]) guess_rom(rom, L"sams64.zip");
@@ -1037,6 +1055,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, LPWSTR cmdline, int show) {
                           r.bottom - r.top, NULL, NULL, inst, NULL);
     dark_title_bar(g_wnd);
     create_controls();
+    update_portable();
     SetWindowTextW(g_rom, rom);
     SetWindowTextW(g_bios, bios);
     SetWindowTextW(g_dest, dest);
