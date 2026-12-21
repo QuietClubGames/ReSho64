@@ -81,7 +81,7 @@ blood-red finishes come straight from the 2D games.
 - 64-bit Windows 10 or 11.
 - A graphics card with Direct3D 11.
 - Your own `sams64.zip` and `hng64.zip` (see the note at the top).
-- About 600 MB of free disk space while installing. The installed game takes about 160 MB.
+- About 600 MB of free disk space while installing. The installed game takes about 75 MB.
 - A keyboard, or one or two game controllers: Xbox, PlayStation, Switch and 8BitDo pads, Saturn and
   Mega Drive / Genesis USB pads and adapters (Mayflash, Retro-Bit...), arcade sticks: almost any.
 
@@ -92,11 +92,13 @@ blood-red finishes come straight from the 2D games.
 2. Run **`Setup.exe`**.
 3. Choose your `sams64.zip` and `hng64.zip` and where to install, then press **Install**.
 
-Setup checks the ROMs, builds the game from them on your PC and adds desktop and Start menu shortcuts. It
+Setup checks the ROMs, builds the game from them on your PC and adds desktop and Start menu shortcuts and
+an entry in Windows' installed programs (Apps & features); untick any of the three to skip it. It
 takes a minute or two. No administrator rights are needed and nothing is downloaded: everything Setup uses
 is in the folder you unzipped, which you can delete afterwards. Setup also makes the game's icon, the
 pause menu's artwork and the widescreen preview pictures from your own ROMs, so the download holds none of
-the game's artwork.
+the game's artwork. It keeps a copy of your two zips in the game's `roms` folder, and the game reads them from
+there as it starts (the whole install is about 75 MB).
 
 Any MAME version's sets work as long as they are complete: Setup finds the files it needs by checksum,
 whatever they are named. `hng64.zip` must include the I/O board file `tmp87ph40an.bin`.
@@ -113,8 +115,9 @@ the arcade's saved settings and records are kept.
 
 ### Uninstalling
 
-**Windows Settings → Apps → ReSho 64 → Uninstall**, or run `Uninstall.exe` in the install folder. It asks
-whether to keep your settings, and removes only the game's own files.
+**Windows Settings → Apps → ReSho 64 → Uninstall**, or run `Uninstall.exe` in the install folder (the
+only way if you unticked the Apps & features entry). It asks whether to keep your settings, and removes only
+the game's own files.
 
 ## How to play
 
@@ -363,6 +366,7 @@ game, your controls to the other player.
 | `settings.ini` | The pause menu's settings |
 | `controls.ini` | Keys, controller buttons and schemes. It can be edited by hand; the comments at its top explain it |
 | `nvram.bin` | The arcade's own save memory: operator settings and records |
+| `roms\` | Copies of your `sams64.zip` and `hng64.zip`, and `zips.txt`, Setup's list of what is where in them |
 | `previews\` | The Picture page's widescreen preview pictures, made by Setup from your ROMs |
 | `sams64.log` | What happened in the last run. `sams64.old.log` is the run before |
 | `setup.log` | What Setup did |

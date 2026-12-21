@@ -1,6 +1,7 @@
 // Hyper Neo Geo 64 hardware layer: memory map, registers, DMA, interrupts, timing.
 // Reference: MAME src/mame/snk/hng64.cpp (main_map, sysregs, irqc, dmac, dualport, rtc).
 #include "hw.h"
+#include "romfs.h"
 #include "input.h"
 #include "video.h"
 #include "menu_art.h"
@@ -325,14 +326,8 @@ void access_write(uint32_t va, uint32_t v, int size) {
 }
 
 std::vector<uint8_t> read_file(const std::string& path) {
-    FILE* f = fopen(path.c_str(), "rb");
-    if (!f) hw_fatal("can't open %s", path.c_str());
-    fseek(f, 0, SEEK_END);
-    long n = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    std::vector<uint8_t> d((size_t)n);
-    if (fread(d.data(), 1, d.size(), f) != d.size()) hw_fatal("can't read %s", path.c_str());
-    fclose(f);
+    std::vector<uint8_t> d;                 // from disk, or from the player's zips (romfs.h)
+    if (!romfs_read(path, d)) hw_fatal("can't open %s", path.c_str());
     return d;
 }
 

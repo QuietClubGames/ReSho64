@@ -7,6 +7,7 @@
 // MAME renders each display list as soon as it's uploaded (dl_upload_w); so do we.
 #include <map>
 #include "hw.h"
+#include "romfs.h"
 #include "video.h"
 #include "hd3d.h"
 #include "savestate.h"
@@ -793,11 +794,9 @@ bool command3d(const u16* packet) {
 extern "C" void video3d_init(const char* rom_dir) {
     std::string d = std::string(rom_dir) + "/sams64/";
     auto read = [](const std::string& path) {
-        FILE* f = fopen(path.c_str(), "rb");
-        if (!f) hw_fatal("can't open %s", path.c_str());
-        std::vector<u8> v(0x400000);
-        if (fread(v.data(), 1, v.size(), f) != v.size()) hw_fatal("can't read %s", path.c_str());
-        fclose(f);
+        std::vector<u8> v;                  // from disk, or from the player's zips (romfs.h)
+        if (!romfs_read(path, v) || v.size() < 0x400000) hw_fatal("can't read %s", path.c_str());
+        v.resize(0x400000);
         return v;
     };
     m_texturerom.resize(0x1000000);

@@ -8,6 +8,7 @@
 // The 3D layer is composited here too (see draw_3d_layer); its renderer lives in video3d.cpp.
 #include <set>
 #include "video.h"
+#include "romfs.h"
 #include "hw.h"
 #include "frontend/frontend.h"
 #include "frontend/hd_hook.h"
@@ -86,14 +87,8 @@ inline u8 gfx_pixel(const Gfx& g, u32 code, int x, int y) {
 }
 
 std::vector<u8> read_file(const std::string& path) {
-    FILE* f = fopen(path.c_str(), "rb");
-    if (!f) hw_fatal("can't open %s", path.c_str());
-    fseek(f, 0, SEEK_END);
-    long n = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    std::vector<u8> d((size_t)n);
-    if (fread(d.data(), 1, d.size(), f) != d.size()) hw_fatal("can't read %s", path.c_str());
-    fclose(f);
+    std::vector<u8> d;                 // from disk, or from the player's zips (romfs.h)
+    if (!romfs_read(path, d)) hw_fatal("can't open %s", path.c_str());
     return d;
 }
 

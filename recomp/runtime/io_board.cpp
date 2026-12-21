@@ -6,6 +6,7 @@
 // Wiring follows MAME src/mame/snk/hng64.cpp (ioport0/1/3/7 handlers, tempio irq timers).
 #include "savestate.h"
 #include "hw.h"
+#include "romfs.h"
 #include "input.h"
 #include "iomcu/tlcs870.h"
 
@@ -48,12 +49,9 @@ extern "C" void io_board_init(const char* rom_dir, uint32_t ticks_per_frame) {
     g_ticks_per_frame = ticks_per_frame;
     g_dpram = (uint8_t*)hw_phys_words(0x1F808000);
     std::string path = std::string(rom_dir) + "/hng64/tmp87ph40an.bin";
-    FILE* f = fopen(path.c_str(), "rb");
-    if (!f) { fprintf(stderr, "[io-mcu] %s not found: controls disabled\n", path.c_str()); return; }
-    std::vector<uint8_t> rom(0x8000);
-    size_t n = fread(rom.data(), 1, rom.size(), f);
-    fclose(f);
-    if (n != rom.size()) { fprintf(stderr, "[io-mcu] %s is the wrong size: controls disabled\n", path.c_str()); return; }
+    std::vector<uint8_t> rom;               // from disk, or from the player's zips (romfs.h)
+    if (!romfs_read(path, rom)) { fprintf(stderr, "[io-mcu] %s not found: controls disabled\n", path.c_str()); return; }
+    if (rom.size() != 0x8000) { fprintf(stderr, "[io-mcu] %s is the wrong size: controls disabled\n", path.c_str()); return; }
 
     g_mcu.port_in[0] = [] { return dp_read(dp_addr()); };
     g_mcu.port_out[0] = [](uint8_t d) { dp_write(dp_addr(), d); };

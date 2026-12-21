@@ -349,7 +349,7 @@ WHAT YOU NEED
     sams64.zip   Samurai Shodown 64 / Samurai Spirits / Paewang Jeonseol 64
     hng64.zip    the Hyper Neo Geo 64 system ROMs (it must include tmp87ph40an.bin)
   Any MAME version's sets work if they are complete: Setup finds the files by checksum, whatever their names.
-- About 600 MB of free disk space while installing. The installed game takes about 160 MB.
+- About 600 MB of free disk space while installing. The installed game takes about 75 MB.
 
 
 INSTALL

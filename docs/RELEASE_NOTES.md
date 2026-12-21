@@ -1,5 +1,17 @@
 # ReSho 64 release notes
 
+## 0.1.7
+
+- **Choose whether Setup adds an Apps & features entry.** Setup has a third tickbox, next to the desktop and
+  Start menu shortcuts: untick it and the game isn't listed in Windows' installed programs. `Uninstall.exe` in
+  the install folder still removes the game either way. (`Setup.exe /noregister` does the same from a command
+  line.)
+- **Smaller install: the ROMs stay zipped.** Setup keeps a copy of your `sams64.zip` and `hng64.zip` in the
+  game's `roms` folder and the game reads them from there as it starts, instead of unpacking them. The install
+  goes from about 160 MB to about 73 MB. Setup tries the game from the zips before it removes anything, and
+  keeps the unpacked files if that doesn't work.
+- Uninstall also removes the zip copies.
+
 ## 0.1.1
 
 - **Almost any controller.** Controllers are now read through SDL2 and the community SDL_GameControllerDB,

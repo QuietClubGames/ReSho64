@@ -1037,3 +1037,17 @@ Asked for by the owner (relayed by the ReFury session), from ReFury's `D:\Recomp
 - Tested hidden, free play poked off and credits shown: coin alone P1 then P2 (credits 0, 1, 2); P1 coin then
   start and P2 start then coin (menu opened at game frames 1816 / 2011, no credit, no game started, Esc closed it),
   then a lone coin still gave a credit. Not tried on a real keyboard or cabinet.
+
+## 2026-12-21: play from the zips, and Setup's Apps & features tickbox (uncommitted, not released)
+
+- **ROMs stay zipped** (asked on ReSho64 #6): Setup copies the player's `sams64.zip` and `hng64.zip` into the
+  install's `roms` folder and writes `roms/zips.txt` (ROM file, zip, its name in the zip). The game unpacks what it
+  needs into memory at start (`runtime/romfs.cpp`: its own zip reader and Deflate decoder, no outside library). A
+  ROM file on disk is still read from disk (development tree, older installs). Setup only drops the unpacked
+  folders after the installed game has started from the zips (120 headless frames); if that fails, or an entry is
+  packed with something other than Deflate, it keeps them unpacked as before. Uninstall removes the copies.
+- Ported from ReSho 64 2 (same day). Tests (silent): frames 600/1500/2999 byte-identical from zips and from
+  unpacked ROMs; start-up 0.76 s from zips against 0.50 s; install 73 MB (was 160 MB); updating an old unpacked
+  install leaves only the zips and keeps settings.ini; uninstall removes the folder.
+- **Setup tickbox** "Apps & features entry" (ReSho64 #5): ticked by default; unticked = no registry entry
+  (`/noregister` starts it unticked); Uninstall.exe is always left in the game folder.

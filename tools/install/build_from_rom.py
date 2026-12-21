@@ -206,6 +206,72 @@ def unpack_sets(found, roms):
         progress(4 + 14 * done / total, f"Unpacking your ROMs ({done >> 20} of {total >> 20} MB)")
 
 
+# The installed game reads its ROMs straight from the player's zips (ReSho64 #6, 2026-12-21): Setup copies them
+# into <dest>/roms as these names and lists in roms/zips.txt which entry each ROM file is (runtime/romfs.cpp).
+# The unpacked folders are only used while building, and kept only if the game can't start from the zips.
+ZIP_COPIES = {"game": "sams64.zip", "bios": "hng64.zip"}
+ZIP_LIST = "zips.txt"
+
+
+def zip_plan(found, rom, bios):
+    """[(set/file, zip copy name, entry name)] and {source zip: copy name}, or None if an entry is packed in a way
+    the game's own reader doesn't read (it reads stored and Deflate entries, what MAME sets use)."""
+    todo = [("sams64", n, s, c) for n, s, c in GAME_ROMS] + \
+           [("hng64", n, s, c) for n, s, c, _ in SYSTEM_ROMS if (s, c) in found]
+    copies, lines = {}, []
+    for folder, name, size, crc in todo:
+        z, info = found[(size, crc)]
+        if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) or info.flag_bits & 1:
+            say(f"{name}: packed with method {info.compress_type}; the ROMs stay unpacked")
+            return None
+        src = os.path.abspath(z.filename)
+        if src not in copies:
+            copies[src] = ZIP_COPIES["game" if src == rom else "bios"]
+        lines.append((f"{folder}/{name}", copies[src], info.filename))
+    return lines, copies
+
+
+def use_zips(plan, dest, exe):
+    """Swaps the installed unpacked ROM folders for the zips, if the game starts from them; else leaves them."""
+    lines, copies = plan
+    rdir = os.path.join(dest, "roms")
+    try:
+        for src, name in copies.items():
+            shutil.copyfile(src, os.path.join(rdir, name))
+        with open(os.path.join(rdir, ZIP_LIST), "w", encoding="utf-8", newline="\n") as f:
+            f.write("# ROM file <tab> zip in this folder <tab> its name in the zip (written by Setup)\n")
+            for key, zname, entry in lines:
+                f.write(f"{key}\t{zname}\t{entry}\n")
+        aside = []
+        for sub in ("sams64", "hng64"):            # out of the way, so the test below reads the zips
+            if os.path.isdir(os.path.join(rdir, sub)):
+                os.rename(os.path.join(rdir, sub), os.path.join(rdir, "_" + sub))
+                aside.append(sub)
+        p = subprocess.run([exe, "--headless", "--no-sound", "--no-nvram", "--frames", "120", "--roms", rdir],
+                           cwd=dest, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
+                           creationflags=NO_WINDOW, timeout=300)
+        if p.returncode == 0:
+            for sub in aside:
+                shutil.rmtree(os.path.join(rdir, "_" + sub), ignore_errors=True)
+            say("ROMs: the game reads them from the zips (" + ", ".join(sorted(copies.values())) + ")")
+            return True
+        say("\n".join((p.stdout or "").splitlines()[-8:]))
+        say("ROMs: the game didn't start from the zips; keeping them unpacked")
+        for sub in aside:
+            os.rename(os.path.join(rdir, "_" + sub), os.path.join(rdir, sub))
+    except (OSError, subprocess.SubprocessError) as e:
+        say(f"ROMs: keeping them unpacked ({e})")
+        for sub in ("sams64", "hng64"):
+            if os.path.isdir(os.path.join(rdir, "_" + sub)) and not os.path.isdir(os.path.join(rdir, sub)):
+                os.rename(os.path.join(rdir, "_" + sub), os.path.join(rdir, sub))
+    for name in [ZIP_LIST] + list(ZIP_COPIES.values()):
+        try:
+            os.remove(os.path.join(rdir, name))
+        except OSError:
+            pass
+    return False
+
+
 # ------------------------------------------------------------------ 2. the code images
 def make_images(roms, work, env):
     """The game's code as its own loader leaves it in RAM (tools/build_image.py), and the BIOS."""
@@ -395,6 +461,14 @@ def install(build, roms, exe_tmp, dest):
             open(exe, "ab").close()
         except OSError:
             fail(f"{product.PRODUCT} is running. Close the game, then press Try again.")
+    for name in [ZIP_LIST] + list(ZIP_COPIES.values()):  # an earlier install's zip copies (made again below)
+        try:
+            os.remove(os.path.join(dest, "roms", name))
+        except FileNotFoundError:
+            pass
+        except OSError:
+            fail(f"Setup couldn't replace {name} in {os.path.join(dest, 'roms')}. Close anything that has that "
+                 "folder open, then press Try again.")
     for sub in ("sams64", "hng64"):               # the ROM data: only these two folders are ever replaced
         target = os.path.join(dest, "roms", sub)
         if os.path.isdir(target):
@@ -467,10 +541,23 @@ def main():
         _cleanup.append(build)
     shutil.copyfile(os.path.join(SRC, "recomp", "sams64.toml"), os.path.join(rdir, "sams64.toml"))
 
+    # A zip chosen from inside this install's roms folder is one of the copies Setup replaces: work from a copy of it.
+    for which in ("rom", "bios"):
+        path = rom if which == "rom" else bios
+        if path and os.path.normcase(os.path.dirname(path)) == os.path.normcase(os.path.join(dest, "roms")) and \
+                os.path.basename(path).lower() in [n.lower() for n in [ZIP_LIST] + list(ZIP_COPIES.values())]:
+            safe = os.path.join(build, "source_" + os.path.basename(path))
+            shutil.copyfile(path, safe)
+            if which == "rom":
+                rom = safe
+            else:
+                bios = safe
+
     progress(2, "Checking your ROMs")
     found, zips = open_sets([rom, bios])
     check_sets(found, rom, bios)
     unpack_sets(found, roms)
+    plan = zip_plan(found, rom, bios)
     for z in zips:
         z.close()
 
@@ -525,6 +612,9 @@ def main():
         make_previews.make(exe, os.path.join(dest, "roms"), os.path.join(dest, "previews"), log=say)
     except Exception:
         say(traceback.format_exc())
+    if plan:
+        progress(99, "Keeping your ROMs zipped")
+        use_zips(plan, dest, exe)
     if not a.keep_work:
         shutil.rmtree(build, ignore_errors=True)
     say(f"built in {time.time() - t0:.0f} s")
